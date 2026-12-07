@@ -1,238 +1,86 @@
-import React from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-} from "react-native";
-import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScrollView, Text, View } from "react-native";
+import Avatar from "../../components/UI/Avatar";
+import { InfoSection, ProfileEditCard } from "../../components/Card/ProfileEditCard";
 
-const medicalInfo = [
-  {
-    id: "bloodType",
-    title: "Blood Type",
-    icon: { name: "water", library: "MaterialCommunityIcons", color: "red" },
-    data: ["O+"],
-    colors: ["bg-blue-200"],
-  },
-  {
-    id: "allergies",
-    title: "Allergies",
-    icon: {
-      name: "exclamation-triangle",
-      library: "FontAwesome5",
-      color: "orange",
-    },
-    data: ["Penicillin", "Asprin"],
-    colors: ["bg-green-200", "bg-blue-200"],
-  },
-  {
-    id: "chronicConditions",
-    title: "Chronic Conditions",
-    icon: { name: "heartbeat", library: "FontAwesome5", color: "blue" },
-    data: ["Hypertension", "Diabetes Type 2"],
-    colors: ["bg-blue-200", "bg-green-200"],
-  },
-  {
-    id: "medications",
-    title: "Current Medications",
-    icon: { name: "pills", library: "FontAwesome5", color: "green" },
-    data: ["Metformin 500mg", "Lisinopril 10mg"],
-    colors: ["bg-green-200", "bg-blue-200"],
-  },
+const contact = [
+  { id: "email", title: "Email", icon: { name: "mail-outline", library: "Ionicons" }, value: "sarahjames@gmail.com" },
+  { id: "phone", title: "Phone", icon: { name: "call-outline", library: "Ionicons" }, value: "+1 438 329 1292" },
+  { id: "address", title: "Address", icon: { name: "home-outline", library: "Ionicons" }, value: "124 Angel Street, Québec, Canada" },
 ];
 
-
-const MedicalInfoSection = ({ section }) => {
-  const IconComponent =
-    section.icon.library === "MaterialCommunityIcons"
-      ? MaterialCommunityIcons
-      : FontAwesome5;
-
-  return (
-    <View className="mb-4">
-      {/* Section Header */}
-      <View className="flex-row items-center gap-3 mb-2">
-        <IconComponent
-          name={section.icon.name}
-          size={22}
-          color={section.icon.color}
-        />
-        <Text className="text-gray-700 font-semibold mb-2">
-          {section.title}
-        </Text>
-      </View>
-
-      {/* Section Pills */}
-      <View className="flex-row flex-wrap">
-        {section.data.map((item, index) => (
-          <View
-            key={`${section.id}-${index}`}
-            className={`px-3 py-1 rounded-full ${
-              section.colors[index % section.colors.length]
-            } mr-2 mb-2`}
-          >
-            <Text className="text-md font-medium text-gray-800">{item}</Text>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-};
-
-const consultationData = [
-  {
-    date: "July 20, 2025",
-    symptoms: "Chest pain, shortness of breath",
-    notes: "ECG normal, prescribed rest",
-    meds: ["Aspirin 81mg"],
-    icon: "stethoscope",
-  },
-  {
-    date: "Dec 8, 2024",
-    symptoms: "Fever, fatigue, body aches",
-    notes: "Viral infection, rest recommended",
-    meds: ["Ibuprofen 400mg", "Vitamin C"],
-    icon: "hand-holding-medical",
-  },
-  {
-    date: "Oct 20, 2024",
-    symptoms: "Annual checkup",
-    notes: "All vitals normal, continue current medications",
-    meds: ["Continue current"],
-    icon: "heartbeat",
-  },
+const medical = [
+  { id: "bloodType", title: "Blood type", items: ["O+"] },
+  { id: "allergies", title: "Allergies", items: ["Penicillin", "Aspirin"], alert: true },
+  { id: "chronic", title: "Long-term conditions", items: ["Hypertension", "Type 2 diabetes"] },
+  { id: "medications", title: "Current medication", items: ["Metformin 500 mg", "Lisinopril 10 mg"] },
 ];
-const iconBg = ["bg-blue-700", "bg-green-800", "bg-red-700"];
-const bgColors = [
-  "bg-blue-200",
-  "bg-yellow-200",
-  "bg-pink-200",
-  "bg-purple-200",
-  "bg-green-200",
+
+const visits = [
+  { date: "20 July 2025", reason: "Chest pain, shortness of breath", notes: "ECG normal. Advised rest for a week.", meds: ["Aspirin 81 mg"] },
+  { date: "8 December 2024", reason: "Fever, fatigue, body aches", notes: "Viral infection. Rest and fluids.", meds: ["Ibuprofen 400 mg", "Vitamin C"] },
+  { date: "20 October 2024", reason: "Annual check-up", notes: "Vitals normal. Continue current medication.", meds: [] },
 ];
+
+const Tag = ({ label, alert }) => (
+  <View className={`px-2.5 h-7 rounded-[8px] justify-center ${alert ? "bg-danger-wash" : "bg-background"}`}>
+    <Text className={`text-sm ${alert ? "text-danger font-semibold" : "text-ink"}`}>{label}</Text>
+  </View>
+);
 
 export default function PatientProfile() {
-  const insets = useSafeAreaInsets();
   return (
-    <View style={{ paddingTop: insets.top }} className="flex-1 bg-background">
-      <ScrollView
-        className="flex-1 bg-background px-5 pb-3"
-        showsVerticalScrollIndicator={false}
-      >
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32 }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View className="flex-row items-center gap-4">
+        <Avatar source={require("../../assets/profile/patient_f.png")} size={76} radius={22} />
         <View>
-          {/* Profile Header */}
-          <View className="flex-1 items-center mb-3">
-            <Image
-              source={require("../../assets/profile/patient_f.png")}
-              className="w-[120px] h-[120px] rounded-full border border-primary"
-            />
-            <Text className="text-2xl font-bold mt-2">Sarah James</Text>
-            <View className=" flex-row  items-center">
-              <Text className="text-lg ">22 Years Old, Female</Text>
-            </View>
-          </View>
-
-          <View className="px-2 my-3">
-          <View className="flex-row gap-3 mb-3">
-            <MaterialCommunityIcons name="email" size={24} color="#023E8A" />
-            <Text className="text-lg font-medium">
-              sarahjames@gmail.com
-            </Text>
-          </View>
-          <View className="flex-row gap-3 mb-3">
-            <MaterialCommunityIcons name="phone" size={24} color="#023E8A" />
-            <Text className="text-lg font-medium">
-             + 11 3329 1292 
-            </Text>
-          </View>
-          <View className="flex-row gap-3">
-            <MaterialCommunityIcons name="home" size={24} color="#023E8A" />
-            <Text className="text-lg font-medium">
-              124 Angel Street, Queback, Canada
-            </Text>
-          </View>
-          </View>
-
-          <View className="bg-white rounded-xl p-5 shadow-sm my-3 border border-secondary">
-            <Text className="text-xl font-semibold mb-4">
-              Medical Information
-            </Text>
-
-            {/* Render all medical info sections */}
-            {medicalInfo.map((section) => (
-              <MedicalInfoSection key={section.id} section={section} />
-            ))}
-          </View>
-
-          <Text className="text-xl font-semibold mb-3">
-            Consultation History
-          </Text>
-          {consultationData.map((item, index) => (
-            <View key={index} className="flex-row gap-3 mb-6">
-              {/* Vertical Line */}
-              {index !== consultationData.length - 1 && (
-                <View style={styles.verticalLine} />
-              )}
-
-              {/* Icon "w-10 h-10 rounded-full bg-primary items-center justify-center mr-4 mt-1.5 */}
-              <View
-                className={`${
-                  iconBg[index % iconBg.length]
-                } w-10 h-10 rounded-full items-center justify-center mr-4 mt-1.5`}
-              >
-                <FontAwesome5 name={item.icon} size={18} color="#fff" />
-              </View>
-
-              {/* Details */}
-              <View className="flex-1 bg-white p-4 rounded-xl border border-secondary">
-                <View className="flex-row items-center mb-3">
-                  <Text className="text-lg font-semibold text-primary">
-                    {item.date}
-                  </Text>
-                </View>
-
-                <Text className="text-md mb-2">Symptoms:</Text>
-                <Text className="text-md font-semibold mb-3">
-                  {item.symptoms}
-                </Text>
-
-                <Text className="text-md mb-2">Notes:</Text>
-                <Text className="text-md font-semibold mb-3">{item.notes}</Text>
-
-                <Text className="text-md mb-2">Medications: </Text>
-                <View className="flex-row flex-wrap">
-                  {item.meds.map((med, i) => (
-                    <View
-                      key={i}
-                      className={`${
-                        bgColors[i % bgColors.length]
-                      } px-3 rounded-2xl py-1 mr-2 mb-2`}
-                    >
-                      <Text className="text-md font-medium">{med}</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            </View>
-          ))}
+          <Text className="font-display text-[26px] leading-8 text-ink">Sarah James</Text>
+          <Text className="text-[15px] text-muted mt-0.5">22 years, female</Text>
         </View>
-      </ScrollView>
-    </View>
+      </View>
+
+      <ProfileEditCard title="Medical details">
+        {medical.map((row, i) => (
+          <View key={row.id} className={`px-4 py-3.5 ${i ? "border-t border-rule" : ""}`}>
+            <Text className="text-[13px] text-muted mb-2">{row.title}</Text>
+            <View className="flex-row flex-wrap gap-1.5">
+              {row.items.map((item) => (
+                <Tag key={item} label={item} alert={row.alert} />
+              ))}
+            </View>
+          </View>
+        ))}
+      </ProfileEditCard>
+
+      <InfoSection title="Contact details" config={contact} />
+
+      <Text accessibilityRole="header" className="text-[15px] font-semibold text-ink mt-6 mb-3 px-1">
+        Past visits
+      </Text>
+      {visits.map((visit, i) => (
+        <View key={visit.date} className="flex-row">
+          <View className="items-center w-4 mr-3">
+            <View className="w-2.5 h-2.5 rounded-full bg-primary mt-[22px]" />
+            {i < visits.length - 1 && <View className="w-px flex-1 bg-rule" />}
+          </View>
+          <View className="flex-1 bg-card rounded-[16px] p-4 mb-3">
+            <Text className="text-sm text-muted">{visit.date}</Text>
+            <Text className="text-base font-semibold text-ink mt-1">{visit.reason}</Text>
+            <Text className="text-[15px] leading-[22px] text-ink mt-1.5">{visit.notes}</Text>
+            {visit.meds.length > 0 && (
+              <View className="flex-row flex-wrap items-center gap-1.5 mt-3">
+                <Text className="font-display text-[17px] text-primary mr-0.5">℞</Text>
+                {visit.meds.map((med) => (
+                  <Tag key={med} label={med} />
+                ))}
+              </View>
+            )}
+          </View>
+        </View>
+      ))}
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  verticalLine: {
-    position: "absolute",
-    top: 28,
-    left: 12,
-    height: "100%",
-    width: 2,
-    backgroundColor: "#023E8A33",
-    zIndex: -1,
-  },
-});

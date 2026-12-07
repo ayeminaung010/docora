@@ -1,35 +1,54 @@
 import AntDesign from "@expo/vector-icons/AntDesign";
-import { Image, Text, TouchableOpacity, View } from "react-native";
-import { specialtyIconMap } from "../../constant/data/doctorDetails";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
+import { Pressable, Text, View } from "react-native";
+import Avatar from "../UI/Avatar";
+import { specialtyIconMap } from "../../constant/data/doctorDetails";
+import { colors } from "../../constant/theme";
 
-export default function PopularDoctorsCard({ item }) {
-  const Icon = specialtyIconMap[item?.specialty] || (() => null); // Fallback if no icon is found
+const formatRating = (rating) => (typeof rating === "number" ? rating.toFixed(1) : rating);
+
+export default function PopularDoctorsCard({ item, doctorId = item?.userId?._id }) {
+  const Icon = specialtyIconMap[item?.specialty];
   const navigation = useNavigation();
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
-      onPress={() => navigation.navigate("DoctorProfile", { doctorId: item?.userId?._id })}
-      key={item.id}
-      className="flex-row  items-center my-2 gap-5 bg-white border border-secondary p-5 rounded-lg shadow-sm elevation-sm"
+    <Pressable
+      onPress={() => navigation.navigate("DoctorProfile", { doctorId })}
+      accessibilityRole="button"
+      accessibilityLabel={`${item?.name}, ${item?.specialty}`}
+      className="flex-row items-center gap-3.5 bg-card rounded-[18px] p-3.5 mb-2.5 active:opacity-80"
     >
-      <Image
-        source={{ uri: item?.profileUrl }}
-        className="w-[60px] h-[60px] rounded-full border-primary border "
-      />
-      <View className="flex-col items-start  justify-between gap-1  w-2/3">
-        <Text className=" text-lg font-semibold">{item?.name} </Text>
-        <View className="text-sm text-gray-500 flex-row gap-5 items-center justify-between  w-full ">
-          <View className="flex-row items-center gap-1">
-              <Icon width={20} height={20} color="#023E8A" />
-              <Text>{item?.specialty}</Text>
-          </View>
-          <View className="text-sm text-gray-500 flex-row gap-1 items-center ">
-            <AntDesign name="star" size={20} color="#FFC107" />
-            <Text className=" text-gray-500 ">{item?.averageRating}</Text>
-          </View>
+      <Avatar source={item?.profileUrl ? { uri: item.profileUrl } : require("../../assets/profile/profile_m.png")} size={56} radius={16} />
+      <View className="flex-1">
+        <Text numberOfLines={1} className="text-base font-semibold text-ink">
+          {item?.name}
+        </Text>
+        <View className="flex-row items-center gap-1.5 mt-1">
+          {Icon ? <Icon width={14} height={14} /> : null}
+          <Text numberOfLines={1} className="text-sm text-muted">
+            {item?.specialty}
+          </Text>
         </View>
       </View>
-    </TouchableOpacity>
+      <View className="flex-row items-center gap-1">
+        <AntDesign name="star" size={13} color={colors.star} />
+        <Text className="text-sm font-semibold text-ink tabular-nums">{formatRating(item?.averageRating)}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+    </Pressable>
   );
+}
+
+// Placeholder rows shown while a doctor list loads.
+export function DoctorListSkeleton({ rows = 3 }) {
+  return Array.from({ length: rows }, (_, i) => (
+    <View key={i} className="flex-row items-center gap-3.5 bg-card rounded-[18px] p-3.5 mb-2.5">
+      <View className="w-14 h-14 rounded-2xl bg-rule/60" />
+      <View className="flex-1 gap-2">
+        <View className="h-3.5 w-3/5 rounded bg-rule/60" />
+        <View className="h-3 w-2/5 rounded bg-rule/60" />
+      </View>
+    </View>
+  ));
 }

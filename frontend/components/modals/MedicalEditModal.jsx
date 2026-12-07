@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import CustomButton from "../Buttons/CustomButton";
 import Dropdown from "../Form/Dropdown";
 import FormField from "../Form/FormField";
@@ -83,10 +83,10 @@ const MedicalEditModal = ({
     <BaseModal
       visible={visible}
       onClose={handleClose}
-      title="Edit Medical Information"
+      title="Edit medical details"
     >
       {/* Blood Type Dropdown (Single Select) */}
-      <Text className="w-full my-2 text-lg font-medium ml-2">Blood Type</Text>
+      <Text className="w-full text-sm font-semibold text-ink mb-2">Blood type</Text>
       <Dropdown
         data={bloodTypeOptions}
         open={bloodTypeOpen}
@@ -108,7 +108,7 @@ const MedicalEditModal = ({
       />
 
       {/* Allergies Dropdown (Multi Select) */}
-      <Text className="w-full my-2 text-lg font-medium ml-2">Allergies</Text>
+      <Text className="w-full text-sm font-semibold text-ink mb-2 mt-4">Allergies</Text>
       <Dropdown
         data={allergyOptions}
         open={allergyOpen}
@@ -132,9 +132,7 @@ const MedicalEditModal = ({
       />
 
       {/* Chronic Dropdown (Multi Select) */}
-      <Text className="w-full my-2 text-lg font-medium ml-2">
-        Chronic Conditions
-      </Text>
+      <Text className="w-full text-sm font-semibold text-ink mb-2 mt-4">Chronic conditions</Text>
       <Dropdown
         data={chronicOptions}
         open={chronicOpen}
@@ -143,7 +141,7 @@ const MedicalEditModal = ({
         mode="BADGE"
         multiple={true}
         zIndex={2000}
-        placeholder="Select Chronic Conditions"
+        placeholder="Select chronic conditions"
         setValue={(callback) => {
           const newValue =
             typeof callback === "function"
@@ -157,19 +155,18 @@ const MedicalEditModal = ({
         }}
       />
 
+      <View className="h-4" />
       <FormField
-        label="Current Medications"
+        label="Current medications"
         value={localFormData.medications}
         onChangeText={(text) => handleLocalChange("medications", text)}
-        placeholder="Enter current medications (comma separated)"
+        placeholder="Separate with commas"
         multiline={true}
         numberOfLines={3}
       />
 
       <CustomButton
-        title="Confirm"
-        width="w-[60%]"
-        variant="green"
+        title="Save changes"
         onPress={handleSubmit}
         disabled={isLoading}
       />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import CustomButton from "../Buttons/CustomButton";
 import Dropdown from "../Form/Dropdown";
 import FormField from "../Form/FormField";
@@ -79,19 +79,17 @@ const ProfessionalModal = ({
     <BaseModal
       visible={visible}
       onClose={handleClose}
-      title="Edit Medical Information"
+      title="Edit professional details"
     >
       {/* Experience Dropdown (Single Select) */}
-      <Text className="w-full my-2 text-lg font-medium ml-2">
-        Year of Experience
-      </Text>
+      <Text className="w-full text-sm font-semibold text-ink mb-2">Years of experience</Text>
       <Dropdown
         data={experienceOptions}
         open={experienceOpen}
         setOpen={setExperienceOpen}
         value={localFormData.experience}
         zIndex={5000}
-        placeholder="Select Year of Experience"
+        placeholder="Select a range"
         setValue={(callback) => {
           const newValue =
             typeof callback === "function"
@@ -105,16 +103,14 @@ const ProfessionalModal = ({
       />
 
       {/* Specialty Dropdown (Single Select) */}
-      <Text className="w-full my-2 text-lg font-medium ml-2">
-        Medical Specialty
-      </Text>
+      <Text className="w-full text-sm font-semibold text-ink mb-2 mt-4">Specialty</Text>
       <Dropdown
         data={specialtyOptions}
         open={specialtyOpen}
         setOpen={setSpecialtyOpen}
         value={localFormData.specialty}
         zIndex={3000}
-        placeholder="Select Medical Specialty"
+        placeholder="Select a specialty"
         setValue={(callback) => {
           const newValue =
             typeof callback === "function"
@@ -126,23 +122,22 @@ const ProfessionalModal = ({
           setExperienceOpen(false);
         }}
       />
+      <View className="h-4" />
       <FormField
-        label="Current Work Place"
+        label="Current workplace"
         value={localFormData.workPlace}
         onChangeText={(text) => handleLocalChange("workPlace", text)}
-        placeholder="Enter Current Work Place"
+        placeholder="Hospital or clinic"
       />
       <FormField
-        label="Graduated From"
+        label="Medical school"
         value={localFormData.graduated}
         onChangeText={(text) => handleLocalChange("graduated", text)}
-        placeholder="Enter Graduated University"
+        placeholder="University name"
       />
 
       <CustomButton
-        title="Confirm"
-        width="w-[60%]"
-        variant="green"
+        title="Save changes"
         onPress={handleSubmit}
       />
     </BaseModal>

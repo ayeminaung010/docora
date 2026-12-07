@@ -1,151 +1,127 @@
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { useEffect } from "react";
-import { Cardiologist, specialtyIconMap } from "../../constant/data/doctorDetails";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import CustomButton from "../../components/Buttons/CustomButton";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import Avatar from "../../components/UI/Avatar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFetchDoctorProfile } from "../../api/hooks/usePatientData";
+import CustomButton from "../../components/Buttons/CustomButton";
+import EmptyState from "../../components/UI/EmptyState";
+import { specialtyIconMap } from "../../constant/data/doctorDetails";
+import { colors } from "../../constant/theme";
 
-export default function DoctorProfile({ navigation , route }) {
+const Row = ({ icon, label, value, last }) => (
+  <View className="flex-row items-center gap-3.5 pl-4">
+    <View className="w-9 h-9 rounded-xl bg-background items-center justify-center">
+      <Ionicons name={icon} size={17} color={colors.muted} />
+    </View>
+    <View className={`flex-1 flex-row items-center justify-between py-3.5 pr-4 ${last ? "" : "border-b border-rule"}`}>
+      <Text className="text-base text-ink flex-1">{label}</Text>
+      {value ? <Text className="text-base font-semibold text-ink">{value}</Text> : null}
+    </View>
+  </View>
+);
+
+export default function DoctorProfile({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const { doctorId } = route?.params || {};
 
   const { data, isLoading, isError, error } = useFetchDoctorProfile(doctorId);
-  console.log("Fetched doctor profile data:", data);
   const doctor = data?.data || data;
-  const Icon = specialtyIconMap[doctor?.specialty] || (() => null);
-  
+  const Icon = specialtyIconMap[doctor?.specialty];
+  const name = doctor?.name || doctor?.userId?.name;
+  const specialty = doctor?.specialty || doctor?.userId?.specialty;
+  const rating = doctor?.averageRating ?? doctor?.userId?.averageRating;
 
   if (isLoading) {
     return (
-      <View style={{ paddingTop: insets.top, paddingBottom: insets.bottom }} className="flex-1 bg-background px-5 items-center justify-center">
-        <Text className="text-lg text-gray-500">Loading doctor profile...</Text>
+      <View className="flex-1 bg-background items-center justify-center">
+        <ActivityIndicator color={colors.primary} />
       </View>
     );
   }
 
   if (isError) {
     return (
-      <View style={{ paddingTop: insets.top, paddingBottom: insets.bottom }} className="flex-1 bg-background px-5 items-center justify-center">
-        <Text className="text-lg text-red-500">Failed to load doctor profile</Text>
-        <Text className="text-sm text-gray-500">{error?.message}</Text>
+      <View className="flex-1 bg-background justify-center">
+        <EmptyState
+          tone="danger"
+          icon="cloud-offline-outline"
+          title="Couldn't load this doctor"
+          body={error?.message || "Check your connection and try again."}
+        />
       </View>
     );
   }
 
+  const background = [
+    doctor?.graduateSchool && { icon: "school-outline", label: doctor.graduateSchool },
+    doctor?.workPlace && { icon: "business-outline", label: doctor.workPlace },
+  ].filter(Boolean);
+
   return (
-    <View style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}  className=" flex-1 bg-background px-5">
+    <View className="flex-1 bg-background">
       <ScrollView
-        className=""
-        contentContainerStyle={{
-          flexGrow: 1,
-        }}
+        className="flex-1"
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="flex-1  bg-background">
-          <View className="flex-col items-center gap-3 justify-center">
-            <Image
-              source={ doctor?.profileUrl ? { uri: doctor.profileUrl } : require("../../assets/profile/profile_m.png")}
-              className="w-[140px] h-[140px] rounded-full border border-primary"
-            />
-            <Text className="text-2xl font-bold ">{"Dr."} {doctor?.name || doctor?.userId?.name}</Text>
-            <View className=" flex-row  items-center">
-              <Icon width={24} height={24} color="#023E8A" />
-              <Text className="text-lg ">{doctor?.specialty || doctor?.userId?.specialty}</Text>
-            </View>
-            <TouchableOpacity className="text-sm  flex-row gap-5 items-center justify-center  w-full ">
-              <View className="text-sm  flex-row gap-1 items-center ">
-                <AntDesign name="star" size={20} color="#FFC107" />
-                <TouchableOpacity
-                  onPress={() => navigation.navigate("DoctorReview")}
-                >
-                  <Text className="text-primary underline ">
-                  {doctor?.averageRating ?? doctor?.userId?.averageRating}
-                  (200 reviews)
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </TouchableOpacity>
-
-            {/* description  */}
-            <Text className=" text-xl ">
-              {doctor?.aboutText || (`Dr. Carter is a board-certified cardiologist with over 15 years of experience. He specializes in treating heart diseases and providing preventive care.`).trim()} 
-            </Text>
-          </View>
-
-          {/* background info */}
-          <View className=" flex-col  gap-3 mt-5 pb-5 border-b border-b-gray-100">
-            {
-              doctor?.graduateSchool &&
-              <View className=" flex-row items-center gap-4">
-                <Ionicons name="school-outline" size={35} color="#023E8A" />
-                <Text className=" text-xl">{doctor?.graduateSchool}</Text>
-              </View>
-            }
-            {
-              doctor?.workPlace &&
-              <View className=" flex-row items-center gap-4">
-                <FontAwesome6 name="hospital" size={28} color="#023E8A" />
-                <Text className=" text-xl">{doctor?.workPlace}</Text>
-              </View>
-            }
-            <View className=" flex-row items-center gap-4">
-              <MaterialCommunityIcons
-                name="certificate-outline"
-                size={38}
-                color="#023E8A"
-              />
-              <Text className=" text-xl">Certified in Cardiology</Text>
+        <View className="flex-row items-center gap-4">
+          <Avatar source={doctor?.profileUrl ? { uri: doctor.profileUrl } : require("../../assets/profile/profile_m.png")} size={88} radius={24} />
+          <View className="flex-1">
+            <Text className="font-display text-[26px] leading-8 text-ink">Dr. {name}</Text>
+            <View className="flex-row items-center gap-1.5 mt-1">
+              {Icon ? <Icon width={16} height={16} /> : null}
+              <Text className="text-[15px] text-muted">{specialty}</Text>
             </View>
           </View>
+        </View>
 
-          <View className="  mt-5">
-            <Text className="text-2xl font-bold ">Consultation Fees</Text>
+        <Pressable
+          onPress={() => navigation.navigate("DoctorReview")}
+          accessibilityRole="link"
+          className="flex-row items-center gap-2 self-start mt-4 px-3 h-9 rounded-[10px] bg-card active:opacity-70"
+        >
+          <AntDesign name="star" size={14} color={colors.star} />
+          <Text className="text-[15px] font-semibold text-ink tabular-nums">{rating ?? "New"}</Text>
+          <Text className="text-[15px] text-primary font-semibold">Read reviews</Text>
+        </Pressable>
 
-            <View className=" flex-col gap-5 mt-5">
-              <View className=" flex-row items-center  justify-between">
-                <View className="flex-row gap-4 items-center">
-                  <Ionicons name="videocam-outline" size={32} color="#023E8A" />
-                  <Text className=" text-xl">Video consultation</Text>
-                </View>
-                <Text className=" font-semibold text-xl">Free</Text>
-              </View>
-              <View className=" flex-row items-center  justify-between">
-                <View className="flex-row gap-4 items-center">
-                  <Ionicons name="chatbox-outline" size={30} color="#023E8A" />
-                  <Text className=" text-xl">Chat consultation</Text>
-                </View>
-                <Text className=" font-semibold text-xl">Free</Text>
-              </View>
+        <Text className="text-[15px] font-semibold text-ink mt-7 mb-2">About</Text>
+        <Text className={`text-base leading-[25px] ${doctor?.aboutText ? "text-ink" : "text-muted"}`}>
+          {doctor?.aboutText?.trim() || "This doctor hasn't written a bio yet."}
+        </Text>
+
+        {background.length > 0 && (
+          <>
+            <Text className="text-[15px] font-semibold text-ink mt-7 mb-2">Background</Text>
+            <View className="bg-card rounded-[20px] overflow-hidden">
+              {background.map((row, i) => (
+                <Row key={row.icon} icon={row.icon} label={row.label} last={i === background.length - 1} />
+              ))}
             </View>
-          </View>
+          </>
+        )}
+
+        <Text className="text-[15px] font-semibold text-ink mt-7 mb-2">Consultation fees</Text>
+        <View className="bg-card rounded-[20px] overflow-hidden">
+          <Row icon="videocam-outline" label="Video consultation" value="Free" />
+          <Row icon="chatbubble-outline" label="Chat consultation" value="Free" last />
         </View>
       </ScrollView>
-      {/* go to bottom footer  */}
-      <View className="">
-        <View className="flex-row items-center gap-5 justify-center ">
-          <CustomButton
-            variant="secondary"
-            title="Chat Now"
-            icon={
-              <Ionicons name="chatbox-outline" size={24} color={"#023E8A"} />
-            }
-            className="border border-primary !bg-background !w-[45%]"
-            // onPress={() => navigation.navigate("TimeSlotSelector")}
-          />
-          <CustomButton
-            variant="primary"
-            title="Book Now"
-            icon={
-              <Ionicons name="calendar-outline" size={24} color={"white"} />
-            }
-            onPress={() => navigation.navigate("TimeSlotSelector", { doctor , doctorId })}
-            className=" !w-[45%]"
-          />
-        </View>
+
+      <View style={{ paddingBottom: insets.bottom + 8 }} className="flex-row gap-3 px-5 pt-3 border-t border-rule bg-background">
+        <CustomButton
+          variant="secondary"
+          title="Message"
+          width="flex-1"
+          icon={<Ionicons name="chatbubble-outline" size={18} color={colors.ink} />}
+        />
+        <CustomButton
+          title="Book a visit"
+          width="flex-1"
+          icon={<Ionicons name="calendar-outline" size={18} color="#fff" />}
+          onPress={() => navigation.navigate("TimeSlotSelector", { doctor, doctorId })}
+        />
       </View>
     </View>
   );

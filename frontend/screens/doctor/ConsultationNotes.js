@@ -1,114 +1,81 @@
 import React from "react";
-import { View, ScrollView, Text, TextInput, Image, KeyboardAvoidingView, Platform } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import MedicationInput from "../../components/Form/MedicationInput";
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import Avatar from "../../components/UI/Avatar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CustomButton from "../../components/Buttons/CustomButton";
+import MedicationInput from "../../components/Form/MedicationInput";
+import TextField from "../../components/Form/TextField";
 
-export default function ConsultationNotes({navigation}) {
+export default function ConsultationNotes({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [diagnosis, setDiagnosis] = React.useState([]);
   const [note, setNote] = React.useState("");
   const [advice, setAdvice] = React.useState("");
-   const [medicationRadioValue, setMedicationRadioValue] = React.useState("No");
+  const [medicationRadioValue, setMedicationRadioValue] = React.useState("No");
 
-  const shouldDisableConfirm =
-    note === "" ||
-    (medicationRadioValue === "Yes" && diagnosis.length === 0);
+  const shouldDisableConfirm = note.trim() === "" || (medicationRadioValue === "Yes" && diagnosis.length === 0);
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-background">
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={{ flex: 1 }}
-      >
-
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 60 : 0}
+      style={{ flex: 1 }}
+      className="bg-background"
+    >
       <ScrollView
-        className="bg-background"
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          flexGrow: 1,
-        }}
+        className="flex-1"
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="flex-1 justify-start items-center px-5 bg-background pb-8">
-          <View className="w-full flex-row items-center gap-5 mb-2">
-            <Image
-              className="w-[60px] h-[60px] border border-gray-600 rounded-full"
-              source={require("../../assets/profile/patient_f.png")}
-            />
-            <View className="flex items-start">
-              <Text className="text-2xl text-center font-medium ">
-                Sarah James
-              </Text>
-              <View className="flex-row items-center gap-1">
-                <Text className="text-lg text-gray-500 font-medium">
-                  28 years old, Female
-                </Text>
-              </View>
-            </View>
-          </View>
-          {/* Profile end */}
-
-          <View className="w-full my-3">
-            <MedicationInput
-              medications={diagnosis}
-              onMedicationsChange={setDiagnosis}
-              onRadioChange={setMedicationRadioValue}
-              initialValue="No"
-              showTitle={true}
-              titleText="Is this patient need to take any medication? *"
-              subTitle="Add diagnosis"
-            />
-
-            <View className="mb-3">
-              <Text className="text-lg font-semibold mb-2">
-                Objective Notes *
-              </Text>
-              <TextInput
-                className="border border-white tracking-wider rounded-xl px-4 py-2 text-base bg-white text-black"
-                placeholder="Enter Findings after Consultation"
-                placeholderTextColor="#999"
-                multiline={true}
-                textAlignVertical="top"
-                value={note}
-                style={{
-                  paddingTop: 15,
-                  height: 120,
-                  textAlign: "left",
-                }}
-                onChangeText={setNote}
-              />
-            </View>
-            <View className="mb-3">
-              <Text className="text-lg font-semibold mb-2">
-                Advice (Optional)
-              </Text>
-              <TextInput
-                className="border border-white tracking-wider rounded-xl px-4 py-2 text-base bg-white text-black"
-                placeholder="Any Health Recommendation for Patient"
-                placeholderTextColor="#999"
-                multiline={true}
-                textAlignVertical="top"
-                value={advice}
-                style={{
-                  paddingTop: 15,
-                  height: 120,
-                  textAlign: "left",
-                }}
-                onChangeText={setAdvice}
-              />
-            </View>
-            <CustomButton
-              title="Confirm"
-              variant="primary"
-              disabled={shouldDisableConfirm}
-              onPress={() =>
-                navigation.navigate("BottomTabs", { role: "doctor" })
-              }
-            />
+        <View className="flex-row items-center gap-3.5 bg-card rounded-[20px] p-4">
+          <Avatar source={require("../../assets/profile/patient_f.png")} size={48} radius={16} />
+          <View className="flex-1">
+            <Text className="text-[17px] font-semibold text-ink">Sarah James</Text>
+            <Text className="text-sm text-muted mt-0.5">28 years, female</Text>
           </View>
         </View>
+
+        <Text className="text-[15px] leading-[22px] text-muted mt-6 mb-5">
+          The patient sees these notes after you save them.
+        </Text>
+
+        <TextField
+          label="Findings"
+          placeholder="What you observed and concluded"
+          multiline
+          value={note}
+          onChangeText={setNote}
+        />
+
+        <MedicationInput
+          medications={diagnosis}
+          onMedicationsChange={setDiagnosis}
+          onRadioChange={setMedicationRadioValue}
+          initialValue="No"
+          showTitle
+          titleText="Does the patient need medication?"
+          subTitle="Add a prescription"
+        />
+
+        <TextField
+          className="mt-5"
+          label="Advice"
+          hint="Optional"
+          placeholder="Rest, diet, when to book a follow-up"
+          multiline
+          value={advice}
+          onChangeText={setAdvice}
+        />
       </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+
+      <View style={{ paddingBottom: insets.bottom + 8 }} className="px-5 pt-3 border-t border-rule bg-background">
+        <CustomButton
+          title="Save notes"
+          disabled={shouldDisableConfirm}
+          onPress={() => navigation.navigate("BottomTabs", { role: "doctor" })}
+        />
+      </View>
+    </KeyboardAvoidingView>
   );
 }

@@ -1,215 +1,126 @@
-import React from "react";
-import {
-  View,
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  Image,
-  Platform,
-  Text,
-  TouchableOpacity,
-  Pressable,
-} from "react-native";
-import CustomButton from "../../components/Buttons/CustomButton";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import AntDesign from "@expo/vector-icons/AntDesign";
-import { formatDateTime, formatCurrentDateTime } from "../../utils/helper.js";
+import { format } from "date-fns";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import Avatar from "../../components/UI/Avatar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AppointmentDCard from "../../components/Card/AppointmentDCard";
+import { useAuth } from "../../components/Providers/AuthProvider";
+import { colors } from "../../constant/theme";
+
+// shortcut: sample day until the doctor appointments endpoint is wired in.
+const today = [
+  { time: "9:00 AM", name: "Sarah James", reason: "General consultation", state: "done" },
+  { time: "10:30 AM", name: "William Carter", reason: "Follow-up", state: "done" },
+  { time: "4:30 PM", name: "Hayes Jordan", reason: "Routine check-up", state: "next" },
+  { time: "5:15 PM", name: "Priya Nair", reason: "Test results", state: "later" },
+];
+const chatsWaiting = 3;
+
+const greeting = () => {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+};
+
+const TimelineRow = ({ item, last }) => {
+  const done = item.state === "done";
+  const next = item.state === "next";
+  return (
+    <View className="flex-row">
+      <Text className={`w-[76px] pt-3.5 text-[15px] tabular-nums ${done ? "text-faint" : "text-ink font-semibold"}`}>{item.time}</Text>
+      <View className="items-center w-5">
+        <View className={`w-px flex-1 ${item === today[0] ? "bg-transparent" : "bg-rule"}`} style={{ maxHeight: 19 }} />
+        <View className={`w-2.5 h-2.5 rounded-full ${next ? "bg-primary" : done ? "bg-faint" : "border-2 border-faint bg-background"}`} />
+        <View className={`w-px flex-1 ${last ? "bg-transparent" : "bg-rule"}`} />
+      </View>
+      <View className={`flex-1 ml-3 mb-2 px-4 py-3 rounded-[14px] ${next ? "bg-primary-wash" : "bg-card"}`}>
+        <Text className={`text-base font-semibold ${done ? "text-muted" : "text-ink"}`}>{item.name}</Text>
+        <Text className="text-sm text-muted mt-0.5">{done ? `${item.reason}, finished` : item.reason}</Text>
+      </View>
+    </View>
+  );
+};
+
+const ActionRow = ({ icon, label, onPress, last }) => (
+  <Pressable onPress={onPress} accessibilityRole="button" className="flex-row items-center gap-3.5 pl-4 active:bg-background">
+    <View className="w-9 h-9 rounded-xl bg-background items-center justify-center">
+      <Ionicons name={icon} size={18} color={colors.muted} />
+    </View>
+    <View className={`flex-1 flex-row items-center justify-between py-4 pr-4 ${last ? "" : "border-b border-rule"}`}>
+      <Text className="text-base text-ink">{label}</Text>
+      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+    </View>
+  </Pressable>
+);
 
 export default function HomeScreen({ navigation }) {
-  const now = formatCurrentDateTime();
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const left = today.filter((a) => a.state !== "done").length;
+  const next = today.find((a) => a.state === "next");
+
   return (
-    <View style={{ flex: 1 , paddingTop: insets.top }} className="bg-background">
-      {/*Header Start */}
-      <View
-        className="flex-row justify-between items-center border-b border-blue-200 px-5  pb-2"
-        style={{
-          paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
-        }}
-      >
-        <View className="flex-row items-start py-2">
-          <Image
-            className="w-[60px] h-[60px] border border-gray-600 rounded-full"
-            source={require("../../assets/profile/profile_m.png")}
-          />
-          <View className="px-3">
-            <Text className="text-3xl font-bold">Good Morning!</Text>
-            <Text className="text-xl font-semibold my-1">Dr. John Smith</Text>
-            <Text className="text-md font-normal text-primary">{now}</Text>
-          </View>
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 32 }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View className="flex-row items-center gap-3">
+        <Avatar source={require("../../assets/profile/profile_m.png")} size={44} radius={14} />
+        <View className="flex-1">
+          <Text className="text-sm text-muted">{greeting()}</Text>
+          <Text className="text-[17px] font-semibold text-ink">Dr. {user?.name || "John Smith"}</Text>
         </View>
-        <Pressable onPress={() => navigation.navigate("Notifications")}>
-          <Ionicons name="notifications-outline" size={30} color="#023E8A" />
+        <Pressable
+          onPress={() => navigation.navigate("Notifications")}
+          accessibilityRole="button"
+          accessibilityLabel="Notifications"
+          className="w-11 h-11 rounded-full bg-card border border-rule items-center justify-center active:opacity-70"
+        >
+          <Ionicons name="notifications-outline" size={20} color={colors.ink} />
         </Pressable>
       </View>
-      {/* Header end */}
 
-      <ScrollView
-        className="bg-background"
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          flexGrow: 1,
-        }}
-        showsVerticalScrollIndicator={false}
-      >
-        <View className="pb-5">
-          {/* Card first row */}
-          <View className="flex-row gap-2 items-center justify-center mt-5 mb-3 px-5">
-            {/* First card */}
-            <View className="flex-row items-center justify-center gap-4 h-[100px] w-[48%] bg-primary rounded-xl">
-              <View className="">
-                <Text className="text-white text-lg font-semibold">
-                  Today's{"\n"}Appointments
-                </Text>
-                <Text className="text-white text-2xl font-semibold">8</Text>
-              </View>
-              <View>
-                <Ionicons name="calendar-clear" size={25} color="white" />
-              </View>
-            </View>
-            {/* first card end */}
-            {/* Second card */}
-            <View className="flex-row items-center  justify-center gap-4 h-[100px] w-[48%] bg-white border border-blue-300 rounded-xl">
-              <View className="">
-                <Text className="text-grey-500 text-lg font-semibold">
-                  Total Patients
-                </Text>
-                <Text className="text-2xl font-semibold">108</Text>
-              </View>
-              <View>
-                <Ionicons name="people" size={25} color="#023E8A" />
-              </View>
-            </View>
-            {/* Second card end */}
-          </View>
-          {/* Card first row end */}
+      <Text className="text-[15px] text-muted mt-7">{format(new Date(), "EEEE, d MMMM")}</Text>
+      <Text accessibilityRole="header" className="font-display text-[30px] leading-[38px] text-ink mt-1">
+        {today.length} visits today, {left} still to go.
+      </Text>
+      <Pressable onPress={() => navigation.navigate("Chat")} accessibilityRole="link" className="self-start mt-2">
+        <Text className="text-[15px] font-semibold text-primary">
+          {chatsWaiting} chats waiting for a reply
+        </Text>
+      </Pressable>
 
-          {/* Card second row */}
-          <View className="flex-row gap-2 items-center justify-center px-5">
-            {/* First card */}
-            <View className="flex-row items-center justify-center gap-4 h-[100px] w-[48%] bg-white border border-blue-300 rounded-xl">
-              <View className="">
-                <Text className="text-grey-500 text-lg font-semibold">
-                  Pending Chats
-                </Text>
-                <Text className="text-2xl font-semibold">108</Text>
-              </View>
-              <View>
-                <Ionicons name="chatbox" size={25} color="#023E8A" />
-              </View>
-            </View>
-            {/* First card end */}
-            {/* Second card */}
-            <View className="flex-row items-center justify-center gap-4 h-[100px] w-[48%] bg-[#BCDAFF] rounded-xl">
-              <View className="">
-                <Text className="text-primary text-lg font-semibold">
-                  Upcoming{"\n"}Appointments
-                </Text>
-                <Text className="text-primary text-2xl font-semibold">8</Text>
-              </View>
-              <View>
-                <Ionicons name="time" size={25} color="#023E8A" />
-              </View>
-            </View>
-            {/* Second card end */}
-          </View>
-          {/* Card second row end */}
+      {next && (
+        <>
+          <Text className="text-[15px] font-semibold text-ink mt-8 mb-3">Up next</Text>
+          <AppointmentDCard
+            patientProfile={require("../../assets/profile/patient_m.png")}
+            patientName={next.name}
+            patientAge="41"
+            patientGender="Male"
+            date={format(new Date(), "yyyy-MM-dd")}
+            time={next.time}
+            channelType="Video"
+            mode="upcoming"
+            status="waiting"
+          />
+        </>
+      )}
 
-          <Text className="mx-5 my-3 text-2xl font-semibold">
-            Next Appointment
-          </Text>
+      <View className="flex-row items-baseline justify-between mt-8 mb-3">
+        <Text className="text-[15px] font-semibold text-ink">Today</Text>
+        <Pressable onPress={() => navigation.navigate("Schedule")} hitSlop={8} accessibilityRole="link">
+          <Text className="text-[15px] font-semibold text-primary">Full schedule</Text>
+        </Pressable>
+      </View>
+      {today.map((item, i) => (
+        <TimelineRow key={item.time} item={item} last={i === today.length - 1} />
+      ))}
 
-          <View className="mx-5 px-5 py-3 border rounded-xl border-blue-200 bg-white">
-            <View className="flex-row items-center gap-2">
-              <Image
-                className="w-[60px] h-[60px] border border-gray-600 rounded-full"
-                source={require("../../assets/profile/patient_f.png")}
-              />
-              <View>
-                <Text className="text-xl font-bold">Sarah James</Text>
-                <Text className="text-lg text-gray-600">
-                  General Consultation
-                </Text>
-                <Text className="text-md text-primary font-medium">
-                  9:00 AM - 9:30 AM
-                </Text>
-              </View>
-            </View>
-            <View className="mt-2 flex-row items-center justify-between">
-              <CustomButton
-                title="Join"
-                variant="primary"
-                width="w-[80%]"
-                icon={<Ionicons name="videocam" size={24} color="white" />}
-              />
-              <View className="border border-primary rounded-lg p-2.5">
-                <Ionicons name="chatbox-outline" size={25} color="#023E8A" />
-              </View>
-            </View>
-          </View>
-
-          <View className="mx-5 my-3 flex-row justify-between">
-            <Text className="text-2xl font-semibold">Today's Schedule</Text>
-            <Text className="text-xl font-medium text-primary"> View All</Text>
-          </View>
-          {/* today schedule start */}
-          <View className="mx-5 mb-3 px-5 py-3 flex-row items-center gap-5 border rounded-lg border-blue-200 bg-white">
-            <Text className="text-lg font-bold">09:00 AM</Text>
-            <View className="w-3 h-3 bg-green-500 rounded-full "></View>
-            <View>
-              <Text className="text-xl font-medium">Sarah James</Text>
-              <Text className="text-base text-gray-600 font-light">
-                General Consultation
-              </Text>
-            </View>
-          </View>
-          <View className="mx-5 mb-3 px-5 py-3 flex-row items-center gap-5 border rounded-lg border-blue-200 bg-white">
-            <Text className="text-lg font-bold">10:30 AM</Text>
-            <View className="w-3 h-3 bg-yellow-500 rounded-full "></View>
-            <View>
-              <Text className="text-xl font-medium">William Carter</Text>
-              <Text className="text-base text-gray-600 font-light">
-                Follow-Up Meeting
-              </Text>
-            </View>
-          </View>
-          <View className="mx-5 mb-3 px-5 py-3 flex-row items-center gap-5 border rounded-lg border-blue-200 bg-white">
-            <Text className="text-lg font-bold">02:00 PM</Text>
-            <View className="w-3 h-3 bg-red-500 rounded-full "></View>
-            <View>
-              <Text className="text-xl font-medium">Hayes Jorden</Text>
-              <Text className="text-base text-gray-600 font-light">
-                Routine Checkup
-              </Text>
-            </View>
-          </View>
-          {/* today schedule end */}
-
-          <Text className="mx-5 my-3 text-2xl font-semibold">Quick Action</Text>
-
-          {/* Quick Action row */}
-          <View className="flex-row gap-2 items-center justify-center mt-2 mb-3 px-5">
-            <TouchableOpacity className="flex items-center justify-center h-[100px] w-[48%]  bg-white border border-blue-200 rounded-xl">
-              <View className="flex items-center justify-center gap-1">
-                <Ionicons name="calendar-clear" size={25} color="#023E8A" />
-                <Text className="text-primary text-center text-lg font-semibold">
-                  Patient{"\n"}History
-                </Text>
-              </View>
-            </TouchableOpacity>
-            <TouchableOpacity className="flex items-center justify-center h-[100px] w-[48%] bg-white border border-blue-200 rounded-xl">
-              <View className="flex items-center justify-center gap-1">
-                <AntDesign name="star" size={25} color="#023E8A" />
-                <Text className="text-primary text-lg  text-center font-semibold">
-                  View{"\n"}Feedback
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-          {/* Quick Action row end */}
-        </View>
-      </ScrollView>
-    </View>
+      <View className="bg-card rounded-[20px] overflow-hidden mt-8">
+        <ActionRow icon="document-text-outline" label="Patient history" onPress={() => navigation.navigate("PatientProfile")} />
+        <ActionRow icon="star-outline" label="Reviews from patients" onPress={() => navigation.navigate("DoctorReview")} last />
+      </View>
+    </ScrollView>
   );
 }

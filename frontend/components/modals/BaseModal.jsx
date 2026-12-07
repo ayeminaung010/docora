@@ -1,43 +1,50 @@
-import React from "react";
-import { Modal, TouchableOpacity, View, Text } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, View } from "react-native";
+import Animated, { SlideInDown } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { colors } from "../../constant/theme";
 
-const BaseModal = ({ 
-  visible, 
-  onClose, 
-  title, 
-  children, 
-  width = "w-[100%]" 
-}) => {
+// Bottom sheet used for every edit form, filter and confirmation.
+const BaseModal = ({ visible, onClose, title, subtitle, children }) => {
+  const insets = useSafeAreaInsets();
+
   return (
-    <Modal
-      animationType="slide"
-      transparent={true}
-      visible={visible}
-      onRequestClose={onClose}
-    >
-      <TouchableOpacity
-        className="flex-1 px-5 items-center justify-center"
-        style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
-        activeOpacity={1}
-        onPress={onClose}
+    <Modal animationType="fade" transparent visible={visible} onRequestClose={onClose} statusBarTranslucent>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={{ flex: 1, justifyContent: "flex-end" }}
       >
-        <TouchableOpacity
-          className={`bg-background p-5 ${width} border border-gray-300 rounded-xl`}
-          activeOpacity={1}
-          onPress={(e) => e.stopPropagation()}
-        >
-          <View className="flex items-center justify-center">
-            <View className="flex-row w-full justify-between items-center mb-2">
-              <Text className="text-xl font-semibold mb-2">{title}</Text>
-              <TouchableOpacity onPress={onClose}>
-                <Ionicons name="close" size={28} color="black" />
-              </TouchableOpacity>
+        <Pressable
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          className="absolute inset-0 bg-ink/40"
+        />
+        {/* Reanimated views don't take className, so the styled sheet sits inside. */}
+        <Animated.View entering={SlideInDown.duration(260)}>
+          <View style={{ paddingBottom: insets.bottom + 16 }} className="bg-background rounded-t-[28px] px-5 pt-3">
+          <View className="self-center w-10 h-1 rounded-full bg-rule mb-4" />
+          <View className="flex-row items-start justify-between gap-3 mb-5">
+            <View className="flex-1">
+              <Text accessibilityRole="header" className="font-display text-[22px] text-ink">
+                {title}
+              </Text>
+              {subtitle ? <Text className="text-[15px] text-muted mt-1">{subtitle}</Text> : null}
             </View>
-            {children}
+            <Pressable
+              onPress={onClose}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              className="w-9 h-9 rounded-full bg-card border border-rule items-center justify-center"
+            >
+              <Ionicons name="close" size={18} color={colors.ink} />
+            </Pressable>
           </View>
-        </TouchableOpacity>
-      </TouchableOpacity>
+          {children}
+          </View>
+        </Animated.View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

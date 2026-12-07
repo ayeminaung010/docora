@@ -1,31 +1,24 @@
-import {
-  Modal,
-  Text,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import AntDesign from "@expo/vector-icons/AntDesign";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { consultationChannels } from "../../constant/data/timeSlot";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import CustomButton from "../Buttons/CustomButton";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useNavigation } from "@react-navigation/native";
+import { Pressable, Text, View } from "react-native";
+import { consultationChannels } from "../../constant/data/timeSlot";
+import { colors } from "../../constant/theme";
+import CustomButton from "../Buttons/CustomButton";
+import BaseModal from "./BaseModal";
 
-
-export const renderChannelIcon = (iconName, iconLibrary, iconColor) => {
+export const renderChannelIcon = (iconName, iconLibrary, iconColor, size = 22) => {
   switch (iconLibrary) {
     case "MaterialIcons":
-      return <MaterialIcons name={iconName} size={28} color={iconColor} />;
+      return <MaterialIcons name={iconName} size={size} color={iconColor} />;
     case "MaterialCommunityIcons":
-      return (
-        <MaterialCommunityIcons name={iconName} size={28} color={iconColor} />
-      );
+      return <MaterialCommunityIcons name={iconName} size={size} color={iconColor} />;
     default:
-      return <Ionicons name={iconName} size={28} color={iconColor} />;
+      return <Ionicons name={iconName} size={size} color={iconColor} />;
   }
 };
+
 export default function ModalChannel({
   modalVisible,
   setModalVisible,
@@ -33,27 +26,22 @@ export default function ModalChannel({
   selectedTime,
   selectedChannel,
   setSelectedChannel,
-  doctorProfile
+  doctorProfile,
 }) {
-  const navigtion = useNavigation();
+  const navigation = useNavigation();
+
   const handleConfirmConsultation = () => {
     if (!selectedChannel) return;
-
-    // Handle the consultation booking logic here
-    
     const bookingDetails = {
-      date: selectedDate, 
+      date: selectedDate,
       time: selectedTime,
       channel: selectedChannel,
-      doctor: doctorProfile
+      doctor: doctorProfile,
     };
-
     setModalVisible(false);
     setSelectedChannel(null);
-    navigtion.navigate("HealthConcern", bookingDetails)
+    navigation.navigate("HealthConcern", bookingDetails);
   };
-
-
 
   const closeModal = () => {
     setModalVisible(false);
@@ -61,92 +49,51 @@ export default function ModalChannel({
   };
 
   return (
-    <Modal
-      animationType="fade"
-      transparent={true}
+    <BaseModal
       visible={modalVisible}
-      onRequestClose={closeModal}
+      onClose={closeModal}
+      title="How do you want to meet?"
+      subtitle="Each consultation is 15 minutes."
     >
-      <TouchableWithoutFeedback onPress={closeModal} >
-        <View style={{ flex: 1 }}>
-          <View className="flex-1 justify-center items-center bg-black/50">
-            <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-              <View className="bg-background p-8 w-[90%] max-w-md rounded-2xl">
-                <Text className="text-2xl font-medium text-center">
-                  Choose Channels
-                </Text>
-                <View className="text-xl font-medium text-center flex-row items-center justify-center gap-2 mt-3">
-                  <AntDesign name="clockcircleo" size={24} color="black" />
-                  <Text>15 mins</Text>
-                </View>
-
-                <View className="mt-4 flex-col gap-4 rounded-xl">
-                  {consultationChannels.map((channel) => (
-                    <TouchableOpacity
-                      key={channel.id}
-                      onPress={() => setSelectedChannel(channel)}
-                      className={`flex-row items-center justify-between p-3 border border-secondary rounded-xl ${
-                        selectedChannel?.id === channel.id
-                          ? "bg-primary text-white"
-                          : "bg-white text-gray-700"
-                      }`}
-                    >
-                      <View className="flex-row items-center gap-3 p-3 rounded-lg">
-                        {renderChannelIcon(
-                          channel.iconName,
-                          channel.iconLibrary,
-                          selectedChannel?.id === channel.id
-                            ? "#ffff"
-                            : channel.iconColor
-                        )}
-                        <Text
-                          className={`text-lg ${
-                            selectedChannel?.id === channel.id
-                              ? "text-white"
-                              : "text-gray-700"
-                          }`}
-                        >
-                          {channel.title}
-                        </Text>
-                      </View>
-                      <Text
-                        className={`text-lg font-semibold mr-3 ${
-                          selectedChannel?.id === channel.id
-                            ? "text-white"
-                            : "text-gray-700"
-                        }`}
-                      >
-                        {channel.cost}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-
-                {/* Bottom Action Buttons */}
-                <View className="flex-row items-center gap-3 mt-6">
-                  <TouchableOpacity
-                    onPress={closeModal}
-                    className="flex-1 py-3 px-4 border border-gray-300 rounded-lg"
-                  >
-                    <Text className="text-center text-gray-700 font-medium">
-                      Cancel
-                    </Text>
-                  </TouchableOpacity>
-
-                  <CustomButton
-                    variant="primary"
-                    title="Next"
-                    onPress={handleConfirmConsultation}
-                    className="!w-[50%]"
-                    disabled={!selectedChannel}
-                  />
-                </View>
+      <View className="gap-2.5">
+        {consultationChannels.map((channel) => {
+          const selected = selectedChannel?.id === channel.id;
+          return (
+            <Pressable
+              key={channel.id}
+              onPress={() => setSelectedChannel(channel)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              className={`flex-row items-center gap-3.5 p-3.5 rounded-[16px] border ${
+                selected ? "bg-primary-wash border-primary" : "bg-card border-rule"
+              }`}
+            >
+              <View className={`w-10 h-10 rounded-xl items-center justify-center ${selected ? "bg-card" : "bg-background"}`}>
+                {renderChannelIcon(channel.iconName, channel.iconLibrary, colors.primary)}
               </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </View>
-      </TouchableWithoutFeedback>
-    </Modal>
+              <Text className="flex-1 text-base font-semibold text-ink">{channel.title.trim()}</Text>
+              <Text className="text-sm text-muted">{channel.cost}</Text>
+              <View
+                className={`w-5 h-5 rounded-full border-2 items-center justify-center ${
+                  selected ? "border-primary" : "border-rule"
+                }`}
+              >
+                {selected && <View className="w-2.5 h-2.5 rounded-full bg-primary" />}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
 
+      <View className="flex-row gap-3 mt-5">
+        <CustomButton title="Cancel" variant="secondary" width="flex-1" onPress={closeModal} />
+        <CustomButton
+          title="Continue"
+          width="flex-1"
+          onPress={handleConfirmConsultation}
+          disabled={!selectedChannel}
+        />
+      </View>
+    </BaseModal>
   );
 }

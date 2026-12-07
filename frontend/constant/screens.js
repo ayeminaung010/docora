@@ -60,9 +60,8 @@ export const stackScreens = [
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Patient Profile"
+          title="Patient"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -87,9 +86,8 @@ export const stackScreens = [
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Doctor Profile"
+          title="Doctor"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -102,7 +100,6 @@ export const stackScreens = [
         <CustomHeader
           title="Reviews"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -113,9 +110,8 @@ export const stackScreens = [
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Verify OTP"
+          title="Check your email"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -126,9 +122,8 @@ export const stackScreens = [
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Reset Password"
+          title="New password"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -139,9 +134,8 @@ export const stackScreens = [
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Your Health Concern"
+          title="Your symptoms"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -152,9 +146,8 @@ export const stackScreens = [
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Available Time Slots"
+          title="Pick a time"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -165,9 +158,8 @@ export const stackScreens = [
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Share Your Feedback"
+          title="Rate your visit"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -178,9 +170,8 @@ export const stackScreens = [
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Post Consultation Notes"
+          title="Consultation notes"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -194,7 +185,6 @@ export const stackScreens = [
         <CustomHeader
           title="Notifications"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -219,9 +209,8 @@ export const stackScreens = [
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Consultation Note"
+          title="Consultation note"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -232,9 +221,8 @@ export const stackScreens = [
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Privacy Policy"
+          title="Privacy policy"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -245,9 +233,8 @@ export const stackScreens = [
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Change Password"
+          title="Change password"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -266,9 +253,8 @@ export const authScreens =[
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Sign Up"
+          title="Create account"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -279,9 +265,8 @@ export const authScreens =[
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Log In"
+          title="Log in"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -292,9 +277,8 @@ export const authScreens =[
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Verification"
+          title="Verify your email"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -310,9 +294,8 @@ export const authScreens =[
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Detail Information"
+          title="About you"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -323,9 +306,8 @@ export const authScreens =[
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Verification"
+          title="Reset password"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),
@@ -336,9 +318,8 @@ export const authScreens =[
     options: ({ navigation }) => ({
       header: () => (
         <CustomHeader
-          title="Verify Identity"
+          title="Verify your license"
           navigation={navigation}
-          backgroundColor="#E6F2FF"
         />
       ),
     }),

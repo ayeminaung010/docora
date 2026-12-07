@@ -86,7 +86,7 @@ const ContactEditModal = ({
     <BaseModal
       visible={visible}
       onClose={handleClose}
-      title="Edit Contact Information"
+      title="Edit contact details"
     >
       <FormField
         label="Email"
@@ -97,8 +97,8 @@ const ContactEditModal = ({
         autoCapitalize="none"
       />
       {localFormData.email !== "" && !isValidEmail(localFormData.email) && (
-        <Text className="text-red-500 text-sm mt-1 ml-2">
-          Please enter a valid email address
+        <Text className="text-danger text-sm -mt-2 mb-3">
+          Enter an email like name@example.com
         </Text>
       )}
 
@@ -120,9 +120,7 @@ const ContactEditModal = ({
       />
 
       <CustomButton
-        title="Confirm"
-        width="w-[60%]"
-        variant="green"
+        title="Save changes"
         onPress={handleSubmit}
         disabled={isLoading || Object.keys(changedFields).length === 0}
       />

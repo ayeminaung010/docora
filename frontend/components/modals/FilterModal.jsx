@@ -1,44 +1,30 @@
-import { Pressable, Text, View } from "react-native";
-import BaseModal from "./BaseModal";
-import CustomButton from "../Buttons/CustomButton";
 import { useState } from "react";
+import { Text, View } from "react-native";
+import CustomButton from "../Buttons/CustomButton";
+import Chip from "../UI/Chip";
+import BaseModal from "./BaseModal";
+
+const filterData = {
+  date: ["Today", "Tomorrow", "This week", "This morning", "This afternoon", "This evening"],
+  channelType: ["All", "Chat", "Video call", "Audio call"],
+};
+
+const groups = [
+  { key: "date", title: "When" },
+  { key: "channelType", title: "Consultation type" },
+];
 
 export default function FilterModal({ visible, onClose, onSubmit }) {
-  const [filterState, setfilterState] = useState({
-    date: [],
-    channelType: [],
-  });
-
-  const filterData = {
-    date: [
-      "Today",
-      "Tomorrow",
-      "This Week",
-      "This Morning",
-      "This Afternoon",
-      "This Evening",
-    ],
-    channelType: ["All", "Chat", "Video Call", "Audio Call"],
-  };
+  const [filterState, setfilterState] = useState({ date: [], channelType: [] });
 
   const handleFilter = (value, type) => {
-    const isSelected = filterState?.[type].some((item) => item === value);
-    if (isSelected) {
-      setfilterState((prev) => ({
-        ...prev,
-        [type]: prev[type].filter((item) => item !== value),
-      }));
-    } else {
-      setfilterState((prev) => ({
-        ...prev,
-        [type]: [...prev[type], value],
-      }));
-    }
+    setfilterState((prev) => ({
+      ...prev,
+      [type]: prev[type].includes(value) ? prev[type].filter((item) => item !== value) : [...prev[type], value],
+    }));
   };
 
-  const handleClear = () => {
-    setfilterState({ date: [], channelType: [] });
-  };
+  const handleClear = () => setfilterState({ date: [], channelType: [] });
 
   const handleClose = () => {
     handleClear();
@@ -46,84 +32,30 @@ export default function FilterModal({ visible, onClose, onSubmit }) {
   };
 
   const handleFilterSubmit = () => {
-    console.log("Filter applied:", filterState);
-    
     onSubmit(filterState);
     handleClose();
   };
 
   return (
-    <BaseModal
-      className=""
-      visible={visible}
-      onClose={handleClose}
-      title="Filter"
-    >
-      <View className="w-full px-3 py-3 flex-col gap-5">
-        <View className="flex-col">
-          <Text className="text-xl font-bold mb-2">Date</Text>
-          <View className="flex-row gap-3 flex-wrap">
-            {filterData?.date.map((item) => {
-              const isSelected = filterState.date.includes(item);
-              return (
-                <Pressable
-                  onPress={() => handleFilter(item, "date")}
-                  key={item}
-                  className={`py-2 px-3 rounded-2xl ${
-                    isSelected ? "bg-primary" : "bg-white"
-                  }`}
-                >
-                  <Text
-                    className={`text-md font-medium ${
-                      isSelected ? "text-white" : "text-black"
-                    }`}
-                  >
-                    {item}
-                  </Text>
-                </Pressable>
-              );
-            })}
+    <BaseModal visible={visible} onClose={handleClose} title="Filter appointments">
+      {groups.map(({ key, title }) => (
+        <View key={key} className="mb-5">
+          <Text className="text-sm font-semibold text-ink mb-2.5">{title}</Text>
+          <View className="flex-row flex-wrap gap-2">
+            {filterData[key].map((item) => (
+              <Chip
+                key={item}
+                label={item}
+                selected={filterState[key].includes(item)}
+                onPress={() => handleFilter(item, key)}
+              />
+            ))}
           </View>
         </View>
-        <View className="flex-col">
-          <Text className="text-xl font-bold mb-2">Channel Type</Text>
-          <View className="flex-row gap-3">
-            {filterData?.channelType.map((item) => {
-              const isSelected = filterState.channelType.includes(item);
-              return (
-                <Pressable
-                  onPress={() => handleFilter(item, "channelType")}
-                  key={item}
-                  className={`py-2 px-3 rounded-2xl ${
-                    isSelected ? "bg-primary" : "bg-white"
-                  }`}
-                >
-                  <Text
-                    className={`text-md font-medium ${
-                      isSelected ? "text-white" : "text-black"
-                    }`}
-                  >
-                    {item}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-        <View className="flex-row w-full justify-between items-center">
-          <CustomButton
-            title="Clear Filters"
-            onPress={handleClear}
-            variant="secondary"
-            className="bg-secondary text-primary px-4 py-2 rounded-lg border border-secondary !w-[48%]"
-            textClassName="text-primary"
-          />
-          <CustomButton
-            title="Apply Filters"
-            onPress={handleFilterSubmit}
-            className="!w-[48%]"
-          />
-        </View>
+      ))}
+      <View className="flex-row gap-3">
+        <CustomButton title="Clear" variant="secondary" width="flex-1" onPress={handleClear} />
+        <CustomButton title="Show results" width="flex-1" onPress={handleFilterSubmit} />
       </View>
     </BaseModal>
   );

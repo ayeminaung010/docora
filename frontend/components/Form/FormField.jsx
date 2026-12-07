@@ -1,30 +1,7 @@
-import React from "react";
-import { View, Text, TextInput } from "react-native";
+import TextField from "./TextField";
 
-const FormField = ({ 
-  label, 
-  value, 
-  onChangeText, 
-  placeholder, 
-  keyboardType = "default",
-  ...props 
-}) => {
-  return (
-    <View className="mb-2 w-full">
-      <Text className="text-lg font-medium my-2">{label}</Text>
-      <TextInput
-        className="border border-gray-200 tracking-wider rounded-xl px-4 py-4 text-base bg-white text-black"
-        placeholder={placeholder}
-        placeholderTextColor="#999"
-        textAlignVertical="top"
-        value={null} // Keep original behavior - showing placeholder
-        keyboardType={keyboardType}
-        style={{ textAlign: "left" }}
-        onChangeText={onChangeText}
-        {...props}
-      />
-    </View>
-  );
-};
+// Edit-sheet field. Deliberately uncontrolled (value={null}), as before:
+// the field shows its placeholder and only what the user types is submitted.
+const FormField = ({ value, ...props }) => <TextField {...props} value={null} />;
 
 export default FormField;

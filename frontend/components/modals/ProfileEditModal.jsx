@@ -5,6 +5,8 @@ import CustomButton from "../Buttons/CustomButton";
 import Dropdown from "../Form/Dropdown";
 import FormField from "../Form/FormField";
 import BaseModal from "./BaseModal";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { colors } from "../../constant/theme";
 
 const ProfileEditModal = ({
   visible,
@@ -125,7 +127,7 @@ const ProfileEditModal = ({
   return (
     <View>
       {userType === "patient" ? (
-        <BaseModal visible={visible} onClose={handleClose} title="Edit Profile">
+        <BaseModal visible={visible} onClose={handleClose} title="Edit profile">
           <FormField
             label="Name"
             value={localFormData.name}
@@ -133,16 +135,19 @@ const ProfileEditModal = ({
             placeholder="Enter your name"
           />
 
-          <View className="mb-3 w-full">
-            <Text className="text-lg font-medium mb-2">Birthday *</Text>
+          <View className="mb-4 w-full">
+            <Text className="text-sm font-semibold text-ink mb-2">Date of birth</Text>
             <TouchableOpacity
               onPress={() => {
                 setGenderOpen(false);
                 setBirthOpen(true);
               }}
             >
-              <View className="p-5 bg-white rounded-xl">
-                <Text>{birthDateSelected ? formatDate(bd) : "mm/dd/yyyy"}</Text>
+              <View className="h-[52px] px-4 flex-row items-center justify-between bg-card border border-rule rounded-[14px]">
+                <Text className={`text-base ${birthDateSelected ? "text-ink" : "text-faint"}`}>
+                  {birthDateSelected ? formatDate(bd) : "mm/dd/yyyy"}
+                </Text>
+                <Ionicons name="calendar-outline" size={18} color={colors.muted} />
               </View>
             </TouchableOpacity>
             {birthOpen && (
@@ -154,14 +159,14 @@ const ProfileEditModal = ({
               />
             )}
             {!isValidAge && birthDateSelected && (
-              <Text className="text-md text-red-500 mt-2">
-                * You should be at least 15 years old.
+              <Text className="text-sm text-danger mt-1.5">
+                You need to be at least 15 to use Docora.
               </Text>
             )}
           </View>
 
-          <View className="px-2 w-full mb-2">
-            <Text className="text-lg font-medium mb-2">Gender</Text>
+          <View className="w-full mb-2">
+            <Text className="text-sm font-semibold text-ink mb-2">Gender</Text>
             <Dropdown
               data={genderOptions}
               open={genderOpen}
@@ -180,15 +185,13 @@ const ProfileEditModal = ({
           </View>
 
           <CustomButton
-            title="Confirm"
-            width="w-[60%]"
-            variant="green"
+            title="Save changes"
             onPress={handleSubmit}
             disabled={birthDateSelected && !isValidAge}
           />
         </BaseModal>
       ) : (
-        <BaseModal visible={visible} onClose={handleClose} title="Edit Name">
+        <BaseModal visible={visible} onClose={handleClose} title="Edit name">
           <FormField
             label="Name"
             value={localFormData.name}
@@ -196,9 +199,7 @@ const ProfileEditModal = ({
             placeholder="Enter your name"
           />
           <CustomButton
-            title="Confirm"
-            width="w-[60%]"
-            variant="green"
+            title="Save changes"
             onPress={handleSubmit}
             disabled={localFormData.name === ""}
           />

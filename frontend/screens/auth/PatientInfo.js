@@ -1,17 +1,10 @@
-import React from "react";
-import {
-  View,
-  Text,
-  KeyboardAvoidingView,
-  TouchableWithoutFeedback,
-  Keyboard,
-  Platform,
-  TouchableOpacity,
-} from "react-native";
-import CustomButton from "../../components/Buttons/CustomButton";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import React from "react";
+import { Platform, ScrollView, Text, View } from "react-native";
+import CustomButton from "../../components/Buttons/CustomButton";
+import DateField from "../../components/Form/DateField";
 import Dropdown from "../../components/Form/Dropdown";
-import { RadioButton } from "react-native-paper";
+import SegmentedControl, { yesNo } from "../../components/UI/SegmentedControl";
 import {
   gender,
   bloodType,
@@ -105,136 +98,99 @@ export default function PatientInfo({ navigation }) {
     });
   };
 
+  const closeDropdowns = () => handleDropdownOpen(null);
+
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "android" ? "padding" : "height"}
-      style={{ flex: 1 }}
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}
+      keyboardShouldPersistTaps="handled"
+      onScrollBeginDrag={closeDropdowns}
     >
-      <TouchableWithoutFeedback
-        onPress={() => {
-          Keyboard.dismiss();
-          setGenderOpen(false);
-          setBloodTypeOpen(false);
-          setAllergyOpen(false);
-          setChronicOpen(false);
-        }}
-      >
-        <View className="flex-1 justify-start items-center px-5 bg-background">
-          <View className="mb-3 w-full mt-5">
-            <Text className="text-lg font-medium mb-2">Gender *</Text>
-            <Dropdown
-              data={gender}
-              open={genderOpen}
-              setOpen={setGenderOpen}
-              value={genderValue}
-              zIndex={3000}
-              setValue={setGenderValue}
-              placeholder="Select your gender"
-              onOpen={() => handleDropdownOpen("gender")}
-            />
-          </View>
+      <Text className="text-base leading-6 text-muted mb-6">
+        Doctors read this before your visit. You can change it later in your profile.
+      </Text>
 
-          <View className="mb-3 w-full">
-            <Text className="text-lg font-medium mb-2">Birthday *</Text>
-            <TouchableOpacity
-              onPress={() => {
-                setGenderOpen(false);
-                setBloodTypeOpen(false);
-                setBirthOpen(true);
-              }}
-            >
-              <View className="p-5 bg-white rounded-xl">
-                <Text>{birthDateSelected ? formatDate(bd) : "mm/dd/yyyy"}</Text>
-              </View>
-            </TouchableOpacity>
-            {birthOpen && (
-              <DateTimePicker
-                value={bd}
-                mode="date"
-                onChange={(event, selectedDate) => {
-                  setBirthOpen(Platform.OS === "ios");
-                  if (selectedDate) {
-                    setBd(selectedDate);
-                    setBirthDateSelected(true);
-                  }
-                }}
-                maximumDate={new Date()}
-              />
-            )}
-            {!isVaildAge && birthDateSelected && (
-              <Text className="text-md text-red-500 mt-2">
-                * You should be at least 15 years old to use this app.
-              </Text>
-            )}
-          </View>
+      <View className="mb-5" style={{ zIndex: 4000 }}>
+        <Text className="text-sm font-semibold text-ink mb-2">Gender</Text>
+        <Dropdown
+          data={gender}
+          open={genderOpen}
+          setOpen={setGenderOpen}
+          value={genderValue}
+          zIndex={3000}
+          setValue={setGenderValue}
+          placeholder="Select your gender"
+          onOpen={() => handleDropdownOpen("gender")}
+        />
+      </View>
 
-          <View className="mb-3 w-full">
-            <Text className="text-lg font-medium mb-2">Blood Type *</Text>
-            <Dropdown
-              data={bloodType}
-              open={bloodTypeOpen}
-              setOpen={setBloodTypeOpen}
-              value={bloodTypeValue}
-              zIndex={2000}
-              setValue={setBloodTypeValue}
-              placeholder="Select your blood type"
-              onOpen={() => handleDropdownOpen("blood")}
-            />
-          </View>
+      <View className="mb-5">
+        <DateField
+          label="Date of birth"
+          value={birthDateSelected ? formatDate(bd) : ""}
+          onPress={() => {
+            closeDropdowns();
+            setBirthOpen(true);
+          }}
+          error={!isVaildAge && birthDateSelected ? "You need to be at least 15 to use Docora." : undefined}
+        />
+        {birthOpen && (
+          <DateTimePicker
+            value={bd}
+            mode="date"
+            onChange={(event, selectedDate) => {
+              setBirthOpen(Platform.OS === "ios");
+              if (selectedDate) {
+                setBd(selectedDate);
+                setBirthDateSelected(true);
+              }
+            }}
+            maximumDate={new Date()}
+          />
+        )}
+      </View>
 
-          <View className="mb-3 w-full">
-            <Text className="text-lg font-medium mb-2">
-              Do you have an allergy?
-            </Text>
-            <RadioButton.Group
-              onValueChange={(newValue) => setAllergyValue(newValue)}
-              value={allergyValue}
-            >
-              <View className="flex-row items-center gap-4 mb-2">
-                <View className="flex-row items-center">
-                  <RadioButton value="Yes" />
-                  <Text>Yes</Text>
-                </View>
-                <View className="flex-row items-center">
-                  <RadioButton value="No" />
-                  <Text>No</Text>
-                </View>
-              </View>
-            </RadioButton.Group>
+      <View className="mb-5" style={{ zIndex: 3000 }}>
+        <Text className="text-sm font-semibold text-ink mb-2">Blood type</Text>
+        <Dropdown
+          data={bloodType}
+          open={bloodTypeOpen}
+          setOpen={setBloodTypeOpen}
+          value={bloodTypeValue}
+          zIndex={2000}
+          setValue={setBloodTypeValue}
+          placeholder="Select your blood type"
+          onOpen={() => handleDropdownOpen("blood")}
+        />
+      </View>
+
+      <View className="mb-5" style={{ zIndex: 2000 }}>
+        <Text className="text-sm font-semibold text-ink mb-2">Do you have any allergies?</Text>
+        <SegmentedControl options={yesNo} value={allergyValue} onChange={setAllergyValue} className="w-44" />
+        {haveAllergy && (
+          <View className="mt-3">
             <Dropdown
               data={allergy}
               open={allergyOpen}
               setOpen={setAllergyOpen}
               value={allergies}
               mode="BADGE"
-              disabled={!haveAllergy}
               multiple={true}
               zIndex={1000}
               setValue={setAllergies}
-              placeholder="Select your Allergy"
+              placeholder="Select allergies"
               onOpen={() => handleDropdownOpen("allergy")}
             />
           </View>
+        )}
+      </View>
 
-          <View className="mb-3 w-full">
-            <Text className="text-lg font-medium mb-2">
-              Do you have any chronic condition?
-            </Text>
-            <RadioButton.Group
-              onValueChange={(newValue) => setChronicValue(newValue)}
-              value={chronicValue}
-            >
-              <View className="flex-row items-center gap-4 mb-2">
-                <View className="flex-row items-center">
-                  <RadioButton value="Yes" />
-                  <Text>Yes</Text>
-                </View>
-                <View className="flex-row items-center">
-                  <RadioButton value="No" />
-                  <Text>No</Text>
-                </View>
-              </View>
-            </RadioButton.Group>
+      <View className="mb-6" style={{ zIndex: 1000 }}>
+        <Text className="text-sm font-semibold text-ink mb-2">Any long-term conditions?</Text>
+        <SegmentedControl options={yesNo} value={chronicValue} onChange={setChronicValue} className="w-44" />
+        {haveChronic && (
+          <View className="mt-3">
             <Dropdown
               data={chronical}
               open={chronicOpen}
@@ -242,22 +198,16 @@ export default function PatientInfo({ navigation }) {
               value={chronic}
               mode="BADGE"
               multiple={true}
-              disabled={!haveChronic}
               zIndex={100}
               setValue={setChronic}
-              placeholder="Select your Chronic Conditions"
+              placeholder="Select conditions"
               onOpen={() => handleDropdownOpen("chronic")}
             />
           </View>
+        )}
+      </View>
 
-          <CustomButton
-            title="Confirm"
-            variant="primary"
-            disabled={!isDetailCompleted}
-            onPress={confirmHandler}
-          />
-        </View>
-      </TouchableWithoutFeedback>
-    </KeyboardAvoidingView>
+      <CustomButton title="Save and continue" disabled={!isDetailCompleted} onPress={confirmHandler} />
+    </ScrollView>
   );
 }

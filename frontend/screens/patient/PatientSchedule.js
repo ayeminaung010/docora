@@ -1,92 +1,67 @@
 import { useMemo, useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
-import {
-    useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { FlatList, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AppointmentPCard from "../../components/Card/AppointmentPCard";
+import EmptyState from "../../components/UI/EmptyState";
+import SegmentedControl from "../../components/UI/SegmentedControl";
 import { appointmentForPatient } from "../../constant/data/appointment";
 import { isSessionEnd, timeSortingAscending } from "../../utils/helper";
 
+const modes = [
+  { label: "Upcoming", value: "upcoming" },
+  { label: "Past", value: "past" },
+];
+
 export default function PatientSchedule({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [mode, setMode] = useState("upcoming");
 
-  const renderCard = ({ item }) => (
-    <AppointmentPCard
-      drProfile={item.drProfile}
-      drName={item.drName}
-      specialty={item.specialty}
-      date={item.date}
-      time={item.time}
-      channelType={item.channelType}
-      mode={item.mode}
-      status={item.status}
-      navigation={navigation}
-    />
+  const appointments = useMemo(
+    () =>
+      timeSortingAscending(
+        appointmentForPatient.map((a) => ({ ...a, mode: isSessionEnd(a.date, a.time) ? "past" : "upcoming" }))
+      ),
+    []
   );
+  const visible = useMemo(() => appointments.filter((a) => a.mode === mode), [appointments, mode]);
 
-  // Fix 1: Use appointmentForPatient consistently in the dependency array
-  const appointmentsMode = useMemo(() => {
-    return appointmentForPatient.map((appointment) => ({
-      ...appointment,
-      mode: isSessionEnd(appointment.date, appointment.time)
-        ? "past"
-        : "upcoming",
-    }));
-  }, [appointmentForPatient]);
-
-  const filterAppointments = useMemo(() => {
-    const sortedAppointments = timeSortingAscending(appointmentsMode);
-    return sortedAppointments.filter((appointment) => appointment.mode === mode);
-  }, [appointmentsMode, mode]);
-
-  const insets = useSafeAreaInsets();
   return (
-    <View
-      style={{ paddingTop: insets.top }}
-      className=" flex-1 bg-background px-5"
-    >
-      <View className=" flex-row justify-between items-center  py-5 bg-background ">
-        <Text className="text-2xl font-alata">Appointments</Text>
-        {/* <Ionicons name="add-circle" size={30} color="#023E8A" /> */}
-      </View>
-      <View className=" flex-row justify-beteen items-center  border border-secondary rounded-xl  w-full">
-        <Pressable
-          onPress={() => setMode("upcoming")}
-          className={` w-1/2  py-4 rounded-l-xl ${
-            mode === "upcoming" ? "bg-primary  " : "bg-secondary"
-          }`}
-        >
-          <Text
-            className={`text-center text-xl font-semibold ${
-              mode === "upcoming" && "text-white"
-            } `}
-          >
-            Upcoming
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setMode("past")}
-          className={`w-1/2 py-4 rounded-r-xl ${
-            mode === "past" ? "bg-primary rounded-r-xl" : "bg-secondary "
-          }`}
-        >
-          <Text
-            className={`text-center text-xl font-semibold ${
-              mode === "past" && "text-white"
-            } `}
-          >
-            Past
-          </Text>
-        </Pressable>
-      </View>
+    <View style={{ paddingTop: insets.top + 12 }} className="flex-1 bg-background px-5">
+      <Text accessibilityRole="header" className="font-display text-[30px] leading-9 text-ink">
+        Appointments
+      </Text>
+      <SegmentedControl options={modes} value={mode} onChange={setMode} className="mt-4" />
 
       <FlatList
         className="mt-5"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 50 }}
-        data={filterAppointments}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => item?.mode === mode && renderCard({ item })}
+        contentContainerStyle={{ paddingBottom: 32, flexGrow: 1 }}
+        data={visible}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => (
+          <AppointmentPCard
+            drProfile={item.drProfile}
+            drName={item.drName}
+            specialty={item.specialty}
+            date={item.date}
+            time={item.time}
+            channelType={item.channelType}
+            mode={item.mode}
+            status={item.status}
+            navigation={navigation}
+          />
+        )}
+        ListEmptyComponent={
+          mode === "upcoming" ? (
+            <EmptyState
+              icon="calendar-outline"
+              title="Nothing booked"
+              body="Find a doctor on the Home tab and pick a time that suits you."
+            />
+          ) : (
+            <EmptyState icon="time-outline" title="No past visits" body="Visits you've finished will show up here." />
+          )
+        }
       />
     </View>
   );

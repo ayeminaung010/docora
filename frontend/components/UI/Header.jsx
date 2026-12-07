@@ -1,51 +1,30 @@
-import { Text, TouchableOpacity, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { colors } from "../../constant/theme";
 
-export const CustomHeader = ({
-  title,
-  navigation,
-  backgroundColor = "transparent",
-}) => {
+export const BackButton = ({ onPress }) => (
+  <Pressable
+    onPress={onPress}
+    hitSlop={6}
+    accessibilityRole="button"
+    accessibilityLabel="Go back"
+    className="w-11 h-11 rounded-full bg-card border border-rule items-center justify-center active:opacity-70"
+  >
+    <Ionicons name="chevron-back" size={22} color={colors.ink} />
+  </Pressable>
+);
+
+export const CustomHeader = ({ title, navigation, right }) => {
   const insets = useSafeAreaInsets();
 
   return (
-    <View
-      style={[
-        styles.headerContainer,
-        { backgroundColor, paddingTop: insets.top + 20 },
-      ]}
-    >
-      <TouchableOpacity
-        onPress={() => navigation.goBack()}
-        style={styles.backButton}
-      >
-        <Ionicons name="chevron-back-sharp" size={30} color="black" />
-      </TouchableOpacity>
-      <Text  className="font-alata text-2xl">
+    <View style={{ paddingTop: insets.top + 8 }} className="bg-background px-5 pb-3 flex-row items-center gap-3">
+      <BackButton onPress={() => navigation.goBack()} />
+      <Text accessibilityRole="header" numberOfLines={1} className="flex-1 font-display text-[22px] text-ink">
         {title}
       </Text>
+      {right}
     </View>
   );
-};
-
-const styles = {
-  headerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    width: "100%",
-    paddingHorizontal: 15,
-    paddingBottom: 0,
-  },
-  // headerTitle: {
-  //   fontSize: 20,
-  //   fontWeight: "bold",
-  //   color: "black",
-  // },
-  backButton: {
-    position: "absolute",
-    left: 10,
-    bottom: 0,
-  },
 };

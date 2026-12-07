@@ -14,7 +14,7 @@ const EmergencyContactModal = ({
     <BaseModal
       visible={visible}
       onClose={onClose}
-      title="Edit Emergency Contact"
+      title="Edit emergency contact"
     >
       <FormField
         label="Name"
@@ -32,9 +32,7 @@ const EmergencyContactModal = ({
       />
 
       <CustomButton
-        title="Confirm"
-        width="w-[60%]"
-        variant="green"
+        title="Save changes"
         onPress={onSubmit}
       />
     </BaseModal>

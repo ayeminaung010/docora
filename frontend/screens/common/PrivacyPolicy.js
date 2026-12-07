@@ -1,56 +1,48 @@
-import { View, Text, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
-const privacyPolicyText = `
-Welcome to our application. We take your privacy seriously and are committed to protecting your personal information. This privacy policy describes how we collect, use, and share information about you when you use our app.
-`;
+import { ScrollView, Text, View } from "react-native";
 
 const sections = [
-    {
-        title: "Information Collection and Use",
-        content: "We collect information that you provide directly to us, such as when you create an account, update your profile, or communicate with us. We may also collect information about your use of the app, including your interactions with the app and your preferences."
-    },
-    {
-        title: "Types of Data Collected",
-        content: "We may collect personal data, such as your name, email address, and phone number, as well as non-personal data, such as log data and device information."
-    },
-    {
-        title: "Data Sharing and Disclosure",
-        content: "We do not share your personal information with third parties except as necessary to provide the app services, comply with the law, or protect the rights and safety of our users."
-    },
-    {
-        title: "Security",
-        content: "We implement reasonable security measures to protect your information from unauthorized access, use, or disclosure."
-    },
-    {
-        title: "Changes to This Policy",
-        content: "We may update this privacy policy from time to time. We will notify you of any changes by posting the new policy on this page."
-    },
-    {
-        title: "Contact us",
-        content: "If you have any questions or concerns about this privacy policy, please contact us at docora@gmail.com"
-    }
-]
-const Section = ({ title, children }) => (
-  <View className="mb-5">
-    <Text className="text-xl font-semibold text-gray-700 mb-2">{title}</Text>
-    <Text className="text-base leading-6 text-gray-600 text-justify">
-      {children}
-    </Text>
-  </View>
-);
+  {
+    title: "What we collect",
+    content:
+      "The details you give us when you create an account, fill in your profile or book a visit: your name, email, phone number and the health information you choose to share. We also keep basic logs of how the app is used and which device it runs on.",
+  },
+  {
+    title: "How we use it",
+    content:
+      "To run your account, match you with doctors, hold consultations and keep your records in one place. Your doctor sees the health details attached to a booking so they can prepare.",
+  },
+  {
+    title: "Who we share it with",
+    content:
+      "Only the doctors you book with, and the services we need to run the app. We share data beyond that only when the law requires it or to protect someone's safety.",
+  },
+  {
+    title: "How we protect it",
+    content: "We use reasonable technical and organisational measures to stop unauthorised access, use or disclosure.",
+  },
+  {
+    title: "Changes to this policy",
+    content: "When we change this policy we'll post the new version here and tell you in the app.",
+  },
+  {
+    title: "Contact",
+    content: "Questions about your data? Email docora@gmail.com.",
+  },
+];
 
 export default function PrivacyPolicy() {
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ padding: 20 }}>
-      <Text className="text-lg leading-6 text-gray-600 text-justify">
-        {privacyPolicyText}
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}>
+      <Text className="text-[17px] leading-[26px] text-ink">
+        Your health information is personal. This page explains what Docora collects, why, and who can see it.
       </Text>
-
-      {sections?.map((section, index) => (
-        <Section key={index} title={section.title}>
-          {section.content}
-        </Section>
+      {sections.map((section) => (
+        <View key={section.title} className="mt-7">
+          <Text accessibilityRole="header" className="text-[17px] font-semibold text-ink mb-1.5">
+            {section.title}
+          </Text>
+          <Text className="text-base leading-[25px] text-muted">{section.content}</Text>
+        </View>
       ))}
     </ScrollView>
   );

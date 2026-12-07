@@ -1,23 +1,17 @@
 import Checkbox from "expo-checkbox";
 import { useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-} from "react-native";
-import CustomButton from "../../components/Buttons/CustomButton";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useLogInUser } from "../../api/hooks/useAuthenticate";
+import CustomButton from "../../components/Buttons/CustomButton";
+import FormError from "../../components/Form/FormError";
+import TextField from "../../components/Form/TextField";
 import { useAuth } from "../../components/Providers/AuthProvider";
-import { userRoles } from "../../constant/data/role";
+import { colors } from "../../constant/theme";
 
-const LoginScreen = ({ navigation}) => {
+const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState("ayeminaung.mf@gmail.com");
   const [password, setPassword] = useState("password123");
   const [isChecked, setChecked] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const isFormValid = email !== "" && password !== "";
 
@@ -25,12 +19,7 @@ const LoginScreen = ({ navigation}) => {
 
   const loginMutation = useLogInUser({
     onSuccess: (data) => {
-      console.log("Login successful, updating context...");
-      login(data.token, data.user); 
-    },
-    onError: (error) => {
-      const errorMessage = error.response?.data?.message || "Login failed.";
-      Alert.alert("Error", errorMessage);
+      login(data.token, data.user);
     },
   });
 
@@ -44,109 +33,79 @@ const LoginScreen = ({ navigation}) => {
     try {
       await loginMutation.mutateAsync(userData);
     } catch (error) {
-      let message = "Login failed. Please try again.";
-      
-      if (error.response?.data?.message) {
-        message = error.response.data.message;
-      } else if (error.response?.data?.error) {
-        message = error.response.data.error;
-      } else if (error.message) {
-        message = error.message;
-      }
-      setErrorMessage(message);
+      setErrorMessage(
+        error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
+          "Couldn't log in. Check your email and password and try again."
+      );
     }
   };
 
   return (
-    <View className="  flex-1 justify-start items-center  px-5 bg-background ">
-      {/* Error Message Display */}
-      {errorMessage ? (
-        <View className="w-full mt-5">
-          <Text className="text-red-500 text-md text-center bg-red-50 px-3 py-2 rounded-lg border border-red-200">
-            {errorMessage}
-          </Text>
-        </View>
-      ) : null}
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Text className="text-base leading-6 text-muted mb-6">Welcome back. Use the email you signed up with.</Text>
 
-      <View className="mb-3 w-full mt-3">
-        <Text className="text-lg font-medium mb-2">Email</Text>
-        <TextInput
-          className="border border-white tracking-wider w-full rounded-xl px-4 py-2 text-base bg-white text-black h-[55px]"
-          placeholder="Enter Your Email"
-          placeholderTextColor="#999"
-          value={email}
-          onChangeText={setEmail}
-        />
-      </View>
+      <FormError message={errorMessage} />
 
-      <View className="mb-3 w-full ">
-        <Text className="text-lg font-medium mb-2">Password</Text>
-        <TextInput
-          secureTextEntry={!showPassword}
-          className="border border-white tracking-wider w-full rounded-xl px-4 py-2 text-base bg-white text-black h-[55px]"
-          placeholder="Enter Your Password"
-          placeholderTextColor="#999"
-          value={password}
-          onChangeText={setPassword}
-        />
-        <TouchableOpacity
-          onPress={() => setShowPassword(!showPassword)}
-          className="absolute right-5 bottom-5"
+      <TextField
+        label="Email"
+        placeholder="you@example.com"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        textContentType="emailAddress"
+      />
+      <TextField
+        label="Password"
+        placeholder="Your password"
+        secure
+        value={password}
+        onChangeText={setPassword}
+        autoComplete="password"
+        textContentType="password"
+      />
+
+      <View className="flex-row items-center justify-between mb-5">
+        <Pressable
+          onPress={() => setChecked(!isChecked)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: isChecked }}
+          className="flex-row items-center gap-2.5 py-1"
         >
-          {showPassword ? (
-            <Ionicons name="eye-off-outline" size={24} color="#999" />
-          ) : (
-            <Ionicons name="eye-outline" size={24} color="#999" />
-          )}
-        </TouchableOpacity>
-      </View>
-
-      <View className="mb-3 flex-row items-center w-full justify-between ">
-        <View className="flex-row items-center">
           <Checkbox
             value={isChecked}
             onValueChange={setChecked}
-            color={isChecked ? "#2563EB" : undefined}
-            style={{ borderRadius: 4 }}
+            color={isChecked ? colors.primary : colors.faint}
+            style={{ borderRadius: 5, width: 20, height: 20 }}
           />
-          <TouchableOpacity onPress={() => setChecked(!isChecked)}>
-            <Text className="text-base my-3 ml-2">Remember me</Text>
-          </TouchableOpacity>
-        </View>
-        <View>
-          <Text
-            onPress={() => navigation.navigate("ForgotPassword")}
-            className="text-base  font-semibold underline my-3 ml-2"
-          >
-            Forgot Password?
-          </Text>
-        </View>
+          <Text className="text-[15px] text-ink">Remember me</Text>
+        </Pressable>
+        <Pressable onPress={() => navigation.navigate("ForgotPassword")} hitSlop={8} accessibilityRole="link">
+          <Text className="text-[15px] font-semibold text-primary">Forgot password?</Text>
+        </Pressable>
       </View>
+
       <CustomButton
-        title={loginMutation.isPending ? "Logging In..." : "Log In"}
-        variant="primary"
+        title={loginMutation.isPending ? "Logging in…" : "Log in"}
         disabled={!isFormValid || loginMutation.isPending}
         onPress={handleLogIn}
       />
-      <View className="flex-row items-center justify-center gap-3 my-3">
-        <Text className="text-base font-semibold">
-          Don't have an account?{" "}
-          <Text
-            className="text-primary underline"
-            onPress={() => navigation.navigate("SignUp")}
-          >
-            Sign Up
-          </Text>
-        </Text>
+
+      <View className="flex-row justify-center mt-5">
+        <Text className="text-[15px] text-muted">New to Docora? </Text>
+        <Pressable onPress={() => navigation.navigate("SignUp")} hitSlop={8} accessibilityRole="link">
+          <Text className="text-[15px] font-semibold text-primary">Create an account</Text>
+        </Pressable>
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
 export default LoginScreen;
-
-const styles = StyleSheet.create({
-  checkbox: {
-    borderColor: "#4630EB",
-  },
-});
