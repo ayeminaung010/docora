@@ -4,8 +4,10 @@ import { useResendSignUpOTP, useVerifyOTP } from "../../api/hooks/useAuthenticat
 import CustomButton from "../../components/Buttons/CustomButton";
 import CodeField from "../../components/Form/CodeField";
 import { useAuth } from "../../components/Providers/AuthProvider";
+import { useI18n } from "../../i18n";
 
 export default function VerifyScreen({ navigation, route }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const { email, name } = user || route?.params;
 
@@ -20,9 +22,8 @@ export default function VerifyScreen({ navigation, route }) {
       await verifyOTPMutation.mutateAsync({ email: email, otp: otp.trim() });
       navigation.navigate("Login");
     } catch (error) {
-      Alert.alert(
-        "That code didn't work",
-        error.response?.data?.message || error.message || "Check the code and try again."
+      Alert.alert(t("That code didn't work"),
+        error.response?.data?.message || error.message || t("Check the code and try again.")
       );
     }
   };
@@ -31,11 +32,10 @@ export default function VerifyScreen({ navigation, route }) {
     if (resendOTPMutation.isPending) return;
     try {
       await resendOTPMutation.mutateAsync({ email, name });
-      Alert.alert("Code sent", "We emailed you a new code.");
+      Alert.alert(t("Code sent"), t("We emailed you a new code."));
     } catch (error) {
-      Alert.alert(
-        "Couldn't send a new code",
-        error.response?.data?.message || error.message || "Try again in a few minutes."
+      Alert.alert(t("Couldn't send a new code"),
+        error.response?.data?.message || error.message || t("Try again in a few minutes.")
       );
     }
   };
@@ -56,10 +56,10 @@ export default function VerifyScreen({ navigation, route }) {
         onPress={handleVerifyOTP}
       />
       <View className="flex-row justify-center mt-5">
-        <Text className="text-[15px] text-muted">Didn't get it? </Text>
+        <Text className="text-[15px] text-muted">{t("Didn't get it?")} </Text>
         <Pressable onPress={handleResendOTP} hitSlop={8} accessibilityRole="button">
           <Text className="text-[15px] font-semibold text-primary">
-            {resendOTPMutation.isPending ? "Sending…" : "Send a new code"}
+            {t(resendOTPMutation.isPending ? "Sending…" : "Send a new code")}
           </Text>
         </Pressable>
       </View>

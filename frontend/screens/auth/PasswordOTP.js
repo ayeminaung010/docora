@@ -3,8 +3,10 @@ import { Alert, ScrollView, Text } from "react-native";
 import { useVerifyOTP } from "../../api/hooks/useAuthenticate";
 import CustomButton from "../../components/Buttons/CustomButton";
 import CodeField from "../../components/Form/CodeField";
+import { useI18n } from "../../i18n";
 
 export default function PasswordOTP({ navigation, route }) {
+  const { t } = useI18n();
   const [otp, setOtp] = React.useState("");
   const { email } = route.params;
   const verifyOTPMutation = useVerifyOTP();
@@ -16,9 +18,8 @@ export default function PasswordOTP({ navigation, route }) {
       await verifyOTPMutation.mutateAsync({ email: email, otp: otp.trim() });
       navigation.navigate("PasswordReset", { email: email, otp: otp });
     } catch (error) {
-      Alert.alert(
-        "That code didn't work",
-        error.response?.data?.message || error.message || "Check the code and try again."
+      Alert.alert(t("That code didn't work"),
+        error.response?.data?.message || error.message || t("Check the code and try again.")
       );
     }
   };

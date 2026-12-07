@@ -1,4 +1,5 @@
 import { ScrollView, Text, View } from "react-native";
+import { useI18n } from "../../i18n";
 
 const sections = [
   {
@@ -31,17 +32,18 @@ const sections = [
 ];
 
 export default function PrivacyPolicy() {
+  const { t } = useI18n();
   return (
     <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}>
       <Text className="text-[17px] leading-[26px] text-ink">
-        Your health information is personal. This page explains what Docora collects, why, and who can see it.
+        {t("Your health information is personal. This page explains what Docora collects, why, and who can see it.")}
       </Text>
       {sections.map((section) => (
         <View key={section.title} className="mt-7">
           <Text accessibilityRole="header" className="text-[17px] font-semibold text-ink mb-1.5">
-            {section.title}
+            {t(section.title)}
           </Text>
-          <Text className="text-base leading-[25px] text-muted">{section.content}</Text>
+          <Text className="text-base leading-[25px] text-muted">{t(section.content)}</Text>
         </View>
       ))}
     </ScrollView>

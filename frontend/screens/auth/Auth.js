@@ -4,6 +4,7 @@ import Svg, { Path } from "react-native-svg";
 import Logo from "../../assets/logo/docora_hospital.svg";
 import CustomButton from "../../components/Buttons/CustomButton";
 import { colors } from "../../constant/theme";
+import { useI18n } from "../../i18n";
 
 // The pulse line from the logo's cross, drawn across the welcome screen.
 const PulseLine = () => (
@@ -20,6 +21,7 @@ const PulseLine = () => (
 );
 
 export default function AuthScreen({ navigation }) {
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
 
   return (
@@ -31,10 +33,10 @@ export default function AuthScreen({ navigation }) {
       </View>
 
       <Text accessibilityRole="header" className="font-display text-[40px] leading-[46px] text-ink">
-        See a doctor without the waiting room.
+        {t("See a doctor without the waiting room.")}
       </Text>
       <Text className="text-[17px] leading-[26px] text-muted mt-4 mb-8 max-w-[330px]">
-        Book a 15-minute chat, call or video visit with a verified doctor.
+        {t("Book a 15-minute chat, call or video visit with a verified doctor.")}
       </Text>
 
       <CustomButton title="Create account" onPress={() => navigation.navigate("SignUp")} />

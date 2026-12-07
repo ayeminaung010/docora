@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+/* Web: fields draw their own focus border, so drop the browser's ring on the bare input inside them. */
+input,
+textarea {
+  outline: none;
+}

@@ -11,7 +11,8 @@ import TextField from "../../components/Form/TextField";
 import { renderChannelIcon } from "../../components/modals/ModalChannel";
 import { specialtyIconMap } from "../../constant/data/doctorDetails";
 import { colors } from "../../constant/theme";
-import { addMinutesToTimeString, convertApiTimeToDisplayTime } from "../../utils/helper";
+import { convertApiTimeToDisplayTime, formatTimeRange } from "../../utils/helper";
+import { useI18n } from "../../i18n";
 
 const MAX_FILES = 3;
 
@@ -23,6 +24,7 @@ const duration = [
 ];
 
 export default function HealthConcern({ navigation, route }) {
+  const { t, formatDate } = useI18n();
   const insets = useSafeAreaInsets();
   const [symptom, setSymptom] = useState("");
   const [durationValue, setDurationValue] = useState("");
@@ -40,7 +42,7 @@ export default function HealthConcern({ navigation, route }) {
   const pickFile = async () => {
     try {
       if (photoSymptom.length >= MAX_FILES) {
-        Alert.alert("Three files at most", "Remove a file before adding another.");
+        Alert.alert(t("Three files at most"), t("Remove a file before adding another."));
         return;
       }
       const result = await DocumentPicker.getDocumentAsync({ type: "*/*", multiple: true });
@@ -49,11 +51,11 @@ export default function HealthConcern({ navigation, route }) {
       const validFiles = [];
       for (const asset of result.assets) {
         if (validFiles.length + photoSymptom.length >= MAX_FILES) {
-          Alert.alert("Three files at most", "Only the first files were added.");
+          Alert.alert(t("Three files at most"), t("Only the first files were added."));
           break;
         }
         if (asset.size > 5 * 1024 * 1024) {
-          Alert.alert("File too large", `"${asset.name}" is over 5 MB.`);
+          Alert.alert(t("File too large"), t('"{name}" is over 5 MB.', { name: asset.name }));
           continue;
         }
         validFiles.push(asset);
@@ -61,7 +63,7 @@ export default function HealthConcern({ navigation, route }) {
       if (validFiles.length > 0) setPhotoSymptom((prev) => [...prev, ...validFiles]);
     } catch (err) {
       console.log(err);
-      Alert.alert("Couldn't attach the file", "Try again or pick a different file.");
+      Alert.alert(t("Couldn't attach the file"), t("Try again or pick a different file."));
     }
   };
 
@@ -80,31 +82,31 @@ export default function HealthConcern({ navigation, route }) {
           <View className="flex-row items-center gap-3.5 p-4">
             <Avatar source={doctor?.profileUrl ? { uri: doctor.profileUrl } : require("../../assets/profile/profile_m.png")} size={48} radius={16} />
             <View className="flex-1">
-              <Text className="text-[17px] font-semibold text-ink">Dr. {doctor?.name}</Text>
+              <Text className="text-[17px] font-semibold text-ink">{t("Dr. {name}", { name: doctor?.name })}</Text>
               <View className="flex-row items-center gap-1.5 mt-0.5">
                 {Icon ? <Icon width={14} height={14} /> : null}
-                <Text className="text-sm text-muted">{doctor?.specialty}</Text>
+                <Text className="text-sm text-muted">{t(doctor?.specialty)}</Text>
               </View>
             </View>
           </View>
           <View className="flex-row border-t border-rule">
             <View className="flex-1 p-4 border-r border-rule">
-              <Text className="text-sm text-muted">{bookingDetails?.date?.dateFormat}</Text>
+              <Text className="text-sm text-muted">{formatDate(bookingDetails?.date?.date, "long")}</Text>
               <Text className="text-base font-semibold text-ink tabular-nums mt-0.5">
-                {start} – {addMinutesToTimeString(start, 15)}
+                {formatTimeRange(start)}
               </Text>
             </View>
             <View className="flex-1 p-4 flex-row items-center gap-2.5">
               {renderChannelIcon(channel?.iconName, channel?.iconLibrary, colors.primary, 20)}
               <Text className="flex-1 text-base font-semibold text-ink" numberOfLines={1}>
-                {channel?.title?.trim()}
+                {t(channel?.title?.trim())}
               </Text>
             </View>
           </View>
         </View>
 
         <Text className="text-[15px] leading-[22px] text-muted mt-6 mb-5">
-          Your doctor reads this before the call, so a few specifics help.
+          {t("Your doctor reads this before the call, so a few specifics help.")}
         </Text>
 
         <TextField
@@ -116,7 +118,7 @@ export default function HealthConcern({ navigation, route }) {
         />
 
         <View className="mb-5" style={{ zIndex: 3000 }}>
-          <Text className="text-sm font-semibold text-ink mb-2">How long has this been going on?</Text>
+          <Text className="text-sm font-semibold text-ink mb-2">{t("How long has this been going on?")}</Text>
           <Dropdown
             data={duration}
             open={durationOpen}
@@ -138,9 +140,9 @@ export default function HealthConcern({ navigation, route }) {
 
         <View className="mt-5">
           <View className="flex-row items-baseline justify-between mb-2">
-            <Text className="text-sm font-semibold text-ink">Photos</Text>
+            <Text className="text-sm font-semibold text-ink">{t("Photos")}</Text>
             <Text className="text-sm text-muted tabular-nums">
-              Optional · {photoSymptom.length}/{MAX_FILES}
+              {t("Optional · {count}/{max}", { count: photoSymptom.length, max: MAX_FILES })}
             </Text>
           </View>
 
@@ -159,7 +161,7 @@ export default function HealthConcern({ navigation, route }) {
                     onPress={() => removeFile(index)}
                     hitSlop={10}
                     accessibilityRole="button"
-                    accessibilityLabel={`Remove ${file.name}`}
+                    accessibilityLabel={t("Remove {name}", { name: file.name })}
                   >
                     <Ionicons name="close" size={20} color={colors.muted} />
                   </Pressable>
@@ -172,15 +174,15 @@ export default function HealthConcern({ navigation, route }) {
             <Pressable
               onPress={pickFile}
               accessibilityRole="button"
-              accessibilityLabel="Attach a photo"
+              accessibilityLabel={t("Attach a photo")}
               className="flex-row items-center gap-4 px-4 py-4 rounded-[16px] border border-dashed border-faint bg-card active:bg-primary-wash"
             >
               <View className="w-10 h-10 rounded-xl bg-primary-wash items-center justify-center">
                 <Ionicons name="camera-outline" size={20} color={colors.primary} />
               </View>
               <View className="flex-1">
-                <Text className="text-[15px] font-semibold text-ink">Attach a photo</Text>
-                <Text className="text-sm text-muted mt-0.5">A rash, a wound, a test result. Up to 5 MB each.</Text>
+                <Text className="text-[15px] font-semibold text-ink">{t("Attach a photo")}</Text>
+                <Text className="text-sm text-muted mt-0.5">{t("A rash, a wound, a test result. Up to 5 MB each.")}</Text>
               </View>
             </Pressable>
           )}

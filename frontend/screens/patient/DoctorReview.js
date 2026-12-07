@@ -6,6 +6,7 @@ import Chip from "../../components/UI/Chip";
 import CustomProgressBar from "../../components/UI/ProgressBar";
 import { Cardiologist } from "../../constant/data/doctorDetails";
 import { colors } from "../../constant/theme";
+import { t, useI18n } from "../../i18n";
 
 const reviewsData = [
   {
@@ -56,6 +57,7 @@ const Stars = ({ size = 14 }) => (
 );
 
 export default function DoctorReview() {
+  const { t } = useI18n();
   return (
     <ScrollView
       className="flex-1 bg-background"
@@ -65,10 +67,10 @@ export default function DoctorReview() {
       <View className="flex-row items-center gap-3.5">
         <Avatar source={require("../../assets/profile/profile_m.png")} size={56} radius={16} />
         <View>
-          <Text className="text-[17px] font-semibold text-ink">Dr. Ethan Carter</Text>
+          <Text className="text-[17px] font-semibold text-ink">{t("Dr. Ethan Carter")}</Text>
           <View className="flex-row items-center gap-1.5 mt-0.5">
             <Cardiologist width={14} height={14} />
-            <Text className="text-sm text-muted">Cardiologist</Text>
+            <Text className="text-sm text-muted">{t("Cardiologist")}</Text>
           </View>
         </View>
       </View>
@@ -77,7 +79,7 @@ export default function DoctorReview() {
         <View className="items-start">
           <Text className="font-display text-[48px] leading-[52px] text-ink tabular-nums">4.8</Text>
           <Stars />
-          <Text className="text-sm text-muted mt-1.5">150 reviews</Text>
+          <Text className="text-sm text-muted mt-1.5">{t("{n} reviews", { n: 150 })}</Text>
         </View>
         <View className="flex-1 gap-2.5">
           {distribution.map((row) => (
@@ -91,7 +93,7 @@ export default function DoctorReview() {
       </View>
 
       <Text accessibilityRole="header" className="text-[17px] font-semibold text-ink mt-8 mb-3">
-        What patients say
+        {t("What patients say")}
       </Text>
 
       {reviewsData.map((review) => (

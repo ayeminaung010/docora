@@ -10,8 +10,10 @@ import SearchField from "../../components/Form/SearchField";
 import EmptyState from "../../components/UI/EmptyState";
 import { BackButton } from "../../components/UI/Header";
 import { specialtyIconMap } from "../../constant/data/doctorDetails";
+import { useI18n } from "../../i18n";
 
 export default function FilterBySpecialty({ navigation, route }) {
+  const { t } = useI18n();
     const { specialty } = route.params;
     
     const [search, setSearch] = useState("");
@@ -25,8 +27,7 @@ export default function FilterBySpecialty({ navigation, route }) {
                     item.doctorName ||
                     item.userId?.name ||
                     item.userId?.fullName ||
-                    item.userId?.doctorName ||
-                    "Unknown";
+                    item.userId?.doctorName || t("Unknown");
 
                 const profileUrl =
                     item.profileUrl ||
@@ -82,8 +83,8 @@ export default function FilterBySpecialty({ navigation, route }) {
                     setDoctorList(normalized);
                 },
                 onError: (error) => {
-                    const message = error?.response?.data?.message || error?.message || "Search failed";
-                    Alert.alert("Unable to search", message);
+                    const message = error?.response?.data?.message || error?.message || t("Search failed");
+                    Alert.alert(t("Unable to search"), message);
                 },
             }
         );
@@ -152,7 +153,7 @@ export default function FilterBySpecialty({ navigation, route }) {
                 ) : !doctorList || doctorList.length === 0 ? (
                     <EmptyState
                         icon="people-outline"
-                        title={term ? `No matches for "${term}"` : "No doctors here yet"}
+                        title={term ? t('No matches for "{term}"', { term }) : "No doctors here yet"}
                         body={term ? "Try a different name." : "We're adding doctors in this specialty. Check back soon."}
                     />
                 ) : (

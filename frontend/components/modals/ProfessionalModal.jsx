@@ -4,6 +4,7 @@ import CustomButton from "../Buttons/CustomButton";
 import Dropdown from "../Form/Dropdown";
 import FormField from "../Form/FormField";
 import BaseModal from "./BaseModal";
+import { useI18n } from "../../i18n";
 
 const ProfessionalModal = ({
   visible,
@@ -18,6 +19,7 @@ const ProfessionalModal = ({
   specialtyOpen,
   setSpecialtyOpen,
 }) => {
+  const { t } = useI18n();
   const [localFormData, setLocalFormData] = useState({
     experience: "",
     specialty: "",
@@ -82,7 +84,7 @@ const ProfessionalModal = ({
       title="Edit professional details"
     >
       {/* Experience Dropdown (Single Select) */}
-      <Text className="w-full text-sm font-semibold text-ink mb-2">Years of experience</Text>
+      <Text className="w-full text-sm font-semibold text-ink mb-2">{t("Years of experience")}</Text>
       <Dropdown
         data={experienceOptions}
         open={experienceOpen}
@@ -103,7 +105,7 @@ const ProfessionalModal = ({
       />
 
       {/* Specialty Dropdown (Single Select) */}
-      <Text className="w-full text-sm font-semibold text-ink mb-2 mt-4">Specialty</Text>
+      <Text className="w-full text-sm font-semibold text-ink mb-2 mt-4">{t("Specialty")}</Text>
       <Dropdown
         data={specialtyOptions}
         open={specialtyOpen}

@@ -6,6 +6,7 @@ import EmptyState from "../../components/UI/EmptyState";
 import SegmentedControl from "../../components/UI/SegmentedControl";
 import { appointmentForPatient } from "../../constant/data/appointment";
 import { isSessionEnd, timeSortingAscending } from "../../utils/helper";
+import { useI18n } from "../../i18n";
 
 const modes = [
   { label: "Upcoming", value: "upcoming" },
@@ -13,6 +14,7 @@ const modes = [
 ];
 
 export default function PatientSchedule({ navigation }) {
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const [mode, setMode] = useState("upcoming");
 
@@ -28,7 +30,7 @@ export default function PatientSchedule({ navigation }) {
   return (
     <View style={{ paddingTop: insets.top + 12 }} className="flex-1 bg-background px-5">
       <Text accessibilityRole="header" className="font-display text-[30px] leading-9 text-ink">
-        Appointments
+        {t("Appointments")}
       </Text>
       <SegmentedControl options={modes} value={mode} onChange={setMode} className="mt-4" />
 

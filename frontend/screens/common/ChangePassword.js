@@ -2,8 +2,10 @@ import { useState } from "react";
 import { ScrollView, Text } from "react-native";
 import CustomButton from "../../components/Buttons/CustomButton";
 import TextField from "../../components/Form/TextField";
+import { useI18n } from "../../i18n";
 
 export default function ChangePassword() {
+  const { t } = useI18n();
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -19,7 +21,7 @@ export default function ChangePassword() {
       keyboardShouldPersistTaps="handled"
     >
       <Text className="text-[15px] leading-[22px] text-muted mb-6">
-        You'll stay logged in on this phone. Other devices will need the new password.
+        {t("You'll stay logged in on this phone. Other devices will need the new password.")}
       </Text>
 
       <TextField

@@ -5,8 +5,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CustomButton from "../../components/Buttons/CustomButton";
 import MedicationInput from "../../components/Form/MedicationInput";
 import TextField from "../../components/Form/TextField";
+import { useI18n } from "../../i18n";
 
 export default function ConsultationNotes({ navigation }) {
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const [diagnosis, setDiagnosis] = React.useState([]);
   const [note, setNote] = React.useState("");
@@ -32,12 +34,12 @@ export default function ConsultationNotes({ navigation }) {
           <Avatar source={require("../../assets/profile/patient_f.png")} size={48} radius={16} />
           <View className="flex-1">
             <Text className="text-[17px] font-semibold text-ink">Sarah James</Text>
-            <Text className="text-sm text-muted mt-0.5">28 years, female</Text>
+            <Text className="text-sm text-muted mt-0.5">{t("{age} years, {gender}", { age: 28, gender: t("Female") })}</Text>
           </View>
         </View>
 
         <Text className="text-[15px] leading-[22px] text-muted mt-6 mb-5">
-          The patient sees these notes after you save them.
+          {t("The patient sees these notes after you save them.")}
         </Text>
 
         <TextField

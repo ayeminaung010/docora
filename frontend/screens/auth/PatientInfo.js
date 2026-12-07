@@ -13,8 +13,10 @@ import {
 } from "./../../constant/data/patientDetails";
 import { useAuth } from "../../components/Providers/AuthProvider";
 import { usePatientDetailForm } from "./../../api/hooks/usePatientData";
+import { useI18n } from "../../i18n";
 
 export default function PatientInfo({ navigation }) {
+  const { t } = useI18n();
   const [genderValue, setGenderValue] = React.useState("");
   const [genderOpen, setGenderOpen] = React.useState(false);
   const [bloodTypeValue, setBloodTypeValue] = React.useState("");
@@ -108,11 +110,11 @@ export default function PatientInfo({ navigation }) {
       onScrollBeginDrag={closeDropdowns}
     >
       <Text className="text-base leading-6 text-muted mb-6">
-        Doctors read this before your visit. You can change it later in your profile.
+        {t("Doctors read this before your visit. You can change it later in your profile.")}
       </Text>
 
       <View className="mb-5" style={{ zIndex: 4000 }}>
-        <Text className="text-sm font-semibold text-ink mb-2">Gender</Text>
+        <Text className="text-sm font-semibold text-ink mb-2">{t("Gender")}</Text>
         <Dropdown
           data={gender}
           open={genderOpen}
@@ -152,7 +154,7 @@ export default function PatientInfo({ navigation }) {
       </View>
 
       <View className="mb-5" style={{ zIndex: 3000 }}>
-        <Text className="text-sm font-semibold text-ink mb-2">Blood type</Text>
+        <Text className="text-sm font-semibold text-ink mb-2">{t("Blood type")}</Text>
         <Dropdown
           data={bloodType}
           open={bloodTypeOpen}
@@ -166,7 +168,7 @@ export default function PatientInfo({ navigation }) {
       </View>
 
       <View className="mb-5" style={{ zIndex: 2000 }}>
-        <Text className="text-sm font-semibold text-ink mb-2">Do you have any allergies?</Text>
+        <Text className="text-sm font-semibold text-ink mb-2">{t("Do you have any allergies?")}</Text>
         <SegmentedControl options={yesNo} value={allergyValue} onChange={setAllergyValue} className="w-44" />
         {haveAllergy && (
           <View className="mt-3">
@@ -187,7 +189,7 @@ export default function PatientInfo({ navigation }) {
       </View>
 
       <View className="mb-6" style={{ zIndex: 1000 }}>
-        <Text className="text-sm font-semibold text-ink mb-2">Any long-term conditions?</Text>
+        <Text className="text-sm font-semibold text-ink mb-2">{t("Any long-term conditions?")}</Text>
         <SegmentedControl options={yesNo} value={chronicValue} onChange={setChronicValue} className="w-44" />
         {haveChronic && (
           <View className="mt-3">

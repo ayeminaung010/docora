@@ -1,6 +1,7 @@
 import { ScrollView, Text, View } from "react-native";
 import Avatar from "../../components/UI/Avatar";
 import { InfoSection, ProfileEditCard } from "../../components/Card/ProfileEditCard";
+import { t, useI18n } from "../../i18n";
 
 const contact = [
   { id: "email", title: "Email", icon: { name: "mail-outline", library: "Ionicons" }, value: "sarahjames@gmail.com" },
@@ -23,11 +24,12 @@ const visits = [
 
 const Tag = ({ label, alert }) => (
   <View className={`px-2.5 h-7 rounded-[8px] justify-center ${alert ? "bg-danger-wash" : "bg-background"}`}>
-    <Text className={`text-sm ${alert ? "text-danger font-semibold" : "text-ink"}`}>{label}</Text>
+    <Text className={`text-sm ${alert ? "text-danger font-semibold" : "text-ink"}`}>{t(label)}</Text>
   </View>
 );
 
 export default function PatientProfile() {
+  const { t } = useI18n();
   return (
     <ScrollView
       className="flex-1 bg-background"
@@ -38,7 +40,7 @@ export default function PatientProfile() {
         <Avatar source={require("../../assets/profile/patient_f.png")} size={76} radius={22} />
         <View>
           <Text className="font-display text-[26px] leading-8 text-ink">Sarah James</Text>
-          <Text className="text-[15px] text-muted mt-0.5">22 years, female</Text>
+          <Text className="text-[15px] text-muted mt-0.5">{t("{age} years, {gender}", { age: 22, gender: t("Female") })}</Text>
         </View>
       </View>
 
@@ -58,7 +60,7 @@ export default function PatientProfile() {
       <InfoSection title="Contact details" config={contact} />
 
       <Text accessibilityRole="header" className="text-[15px] font-semibold text-ink mt-6 mb-3 px-1">
-        Past visits
+        {t("Past visits")}
       </Text>
       {visits.map((visit, i) => (
         <View key={visit.date} className="flex-row">

@@ -4,6 +4,7 @@ import CustomButton from "../Buttons/CustomButton";
 import Dropdown from "../Form/Dropdown";
 import FormField from "../Form/FormField";
 import BaseModal from "./BaseModal";
+import { useI18n } from "../../i18n";
 
 const MedicalEditModal = ({
   visible,
@@ -22,6 +23,7 @@ const MedicalEditModal = ({
   setChronicOpen,
   isLoading,
 }) => {
+  const { t } = useI18n();
   const [localFormData, setLocalFormData] = useState({
     bloodType: "",
     allergies: [],
@@ -86,7 +88,7 @@ const MedicalEditModal = ({
       title="Edit medical details"
     >
       {/* Blood Type Dropdown (Single Select) */}
-      <Text className="w-full text-sm font-semibold text-ink mb-2">Blood type</Text>
+      <Text className="w-full text-sm font-semibold text-ink mb-2">{t("Blood type")}</Text>
       <Dropdown
         data={bloodTypeOptions}
         open={bloodTypeOpen}
@@ -108,7 +110,7 @@ const MedicalEditModal = ({
       />
 
       {/* Allergies Dropdown (Multi Select) */}
-      <Text className="w-full text-sm font-semibold text-ink mb-2 mt-4">Allergies</Text>
+      <Text className="w-full text-sm font-semibold text-ink mb-2 mt-4">{t("Allergies")}</Text>
       <Dropdown
         data={allergyOptions}
         open={allergyOpen}
@@ -132,7 +134,7 @@ const MedicalEditModal = ({
       />
 
       {/* Chronic Dropdown (Multi Select) */}
-      <Text className="w-full text-sm font-semibold text-ink mb-2 mt-4">Chronic conditions</Text>
+      <Text className="w-full text-sm font-semibold text-ink mb-2 mt-4">{t("Chronic conditions")}</Text>
       <Dropdown
         data={chronicOptions}
         open={chronicOpen}

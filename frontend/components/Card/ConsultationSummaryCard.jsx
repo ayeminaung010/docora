@@ -1,12 +1,16 @@
 import { Text, View } from "react-native";
 import Avatar from "../UI/Avatar";
+import { useI18n } from "../../i18n";
 
-const Section = ({ title, children }) => (
-  <View className="px-5 py-4 border-t border-rule">
-    <Text className="text-[13px] font-semibold text-muted mb-2">{title}</Text>
-    {children}
-  </View>
-);
+const Section = ({ title, children }) => {
+  const { t } = useI18n();
+  return (
+    <View className="px-5 py-4 border-t border-rule">
+      <Text className="text-[13px] font-semibold text-muted mb-2">{t(title)}</Text>
+      {children}
+    </View>
+  );
+};
 
 // Read-only consultation note, laid out like a prescription sheet.
 export default function ConsultationSummaryCard({ consultationData }) {

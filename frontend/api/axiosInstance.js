@@ -1,5 +1,5 @@
 import axios from "axios";
-import { DOCORA_API_URL} from "@env";
+import { DOCORA_API_URL, USE_MOCK_API } from "@env";
 import { getAuthToken } from "../storage/AuthStorage";
 
 
@@ -27,5 +27,9 @@ axiosInstance.interceptors.request.use(async (config) => {
     
     return config;
 })
+
+// Dev builds can run against api/mockApi.js instead of the backend; release builds never do.
+export const isMockApi = __DEV__ && USE_MOCK_API === "true";
+if (isMockApi) axiosInstance.defaults.adapter = require("./mockApi").default;
 
 export default axiosInstance

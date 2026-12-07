@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { convertApiTimeToDisplayTime } from "../../utils/helper";
+import { useI18n } from "../../i18n";
 
 function isSameStartTime(startTime1, startTime2) {
   if (!startTime1 || !startTime2) return false;
@@ -7,12 +8,13 @@ function isSameStartTime(startTime1, startTime2) {
 }
 
 export default function TimeSelection({ title, timeSlots, handleTime, selectedTime }) {
+  const { t } = useI18n();
   const allSlotsDisabled = timeSlots?.every((slot) => slot?.disabled);
   if (allSlotsDisabled) return null;
 
   return (
     <View className="mb-6">
-      <Text className="text-[15px] font-semibold text-muted mb-3">{title}</Text>
+      <Text className="text-[15px] font-semibold text-muted mb-3">{t(title)}</Text>
       <View className="flex-row flex-wrap gap-2">
         {timeSlots?.map((time) => {
           if (time?.disabled) return null;
@@ -24,7 +26,7 @@ export default function TimeSelection({ title, timeSlots, handleTime, selectedTi
               onPress={() => !time.isBooked && handleTime(time)}
               disabled={time.isBooked}
               accessibilityRole="button"
-              accessibilityLabel={time.isBooked ? `${label}, booked` : label}
+              accessibilityLabel={time.isBooked ? t("{time}, booked", { time: label }) : label}
               accessibilityState={{ selected, disabled: !!time.isBooked }}
               className={`w-[31.5%] h-11 rounded-[10px] items-center justify-center border ${
                 selected ? "bg-primary border-primary" : time.isBooked ? "bg-rule/40 border-transparent" : "bg-card border-rule"

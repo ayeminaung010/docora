@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import Avatar from "../UI/Avatar";
 import { colors } from "../../constant/theme";
 import { getReadyTime, getTodayOrTommorow, isSessionEnd } from "../../utils/helper";
+import { useI18n } from "../../i18n";
 
 export const renderChannelIcon = (channelType, color, size = 16) => {
   switch (channelType) {
@@ -26,11 +27,14 @@ const badgeStyles = {
   Missed: ["bg-warn-wash", "text-warn"],
 };
 
+const channelLabels = { Chat: "Chat consultation", Video: "Video consultation", Call: "Call consultation" };
+
 const StatusBadge = ({ label }) => {
+  const { t } = useI18n();
   const [box, text] = badgeStyles[label];
   return (
     <View className={`px-2 py-1 rounded-md ${box}`}>
-      <Text className={`text-xs font-semibold ${text}`}>{label}</Text>
+      <Text className={`text-xs font-semibold ${text}`}>{t(label)}</Text>
     </View>
   );
 };
@@ -63,6 +67,7 @@ export default function AppointmentSlip({
   onPrimary,
   onCancel,
 }) {
+  const { t } = useI18n();
   const ready = getReadyTime(date, time, 5);
   const isToday = getTodayOrTommorow(date) === "Today";
   const [rawClock, meridiem] = (time || "").split(" ");
@@ -111,7 +116,7 @@ export default function AppointmentSlip({
         <View className="flex-row items-center justify-between mt-3">
           <View className="flex-row items-center gap-1.5">
             {renderChannelIcon(channelType, colors.muted)}
-            <Text className="text-sm text-muted">{channelType} consultation</Text>
+            <Text className="text-sm text-muted">{t(channelLabels[channelType] || channelType)}</Text>
           </View>
           {badge && <StatusBadge label={badge} />}
         </View>
@@ -133,14 +138,14 @@ export default function AppointmentSlip({
                   primary.solid ? "text-white" : primary.disabled ? "text-muted" : "text-ink"
                 }`}
               >
-                {primary.title}
+                {t(primary.title)}
               </Text>
             </Pressable>
             {mode === "upcoming" && (
               <Pressable
                 onPress={onCancel}
                 accessibilityRole="button"
-                accessibilityLabel="Cancel appointment"
+                accessibilityLabel={t("Cancel appointment")}
                 className="w-10 h-10 rounded-[10px] border border-rule items-center justify-center active:opacity-70"
               >
                 <Ionicons name="close" size={18} color={colors.muted} />
@@ -156,7 +161,7 @@ export default function AppointmentSlip({
         <Text className={`font-display text-[26px] leading-[30px] tabular-nums ${stubText}`}>{clock}</Text>
         <Text className={`text-xs font-semibold ${stubText}`}>{meridiem}</Text>
         <Text numberOfLines={1} className={`text-xs mt-2 ${stubText}`}>
-          {getTodayOrTommorow(date)}
+          {t(getTodayOrTommorow(date))}
         </Text>
       </View>
     </View>

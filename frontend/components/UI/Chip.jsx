@@ -1,7 +1,9 @@
 import { Pressable, Text } from "react-native";
+import { useI18n } from "../../i18n";
 
 // Selectable tag (filters, review tags). Without onPress it renders as a static label.
 export default function Chip({ label, selected = false, onPress }) {
+  const { t } = useI18n();
   return (
     <Pressable
       onPress={onPress}
@@ -12,7 +14,7 @@ export default function Chip({ label, selected = false, onPress }) {
         selected ? "bg-primary border-primary" : "bg-card border-rule"
       }`}
     >
-      <Text className={`text-sm ${selected ? "font-semibold text-white" : "text-ink"}`}>{label}</Text>
+      <Text className={`text-sm ${selected ? "font-semibold text-white" : "text-ink"}`}>{t(label)}</Text>
     </Pressable>
   );
 }

@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import CustomButton from "../Buttons/CustomButton";
 import Chip from "../UI/Chip";
 import BaseModal from "./BaseModal";
+import { useI18n } from "../../i18n";
 
 const filterData = {
   date: ["Today", "Tomorrow", "This week", "This morning", "This afternoon", "This evening"],
@@ -15,6 +16,7 @@ const groups = [
 ];
 
 export default function FilterModal({ visible, onClose, onSubmit }) {
+  const { t } = useI18n();
   const [filterState, setfilterState] = useState({ date: [], channelType: [] });
 
   const handleFilter = (value, type) => {
@@ -40,7 +42,7 @@ export default function FilterModal({ visible, onClose, onSubmit }) {
     <BaseModal visible={visible} onClose={handleClose} title="Filter appointments">
       {groups.map(({ key, title }) => (
         <View key={key} className="mb-5">
-          <Text className="text-sm font-semibold text-ink mb-2.5">{title}</Text>
+          <Text className="text-sm font-semibold text-ink mb-2.5">{t(title)}</Text>
           <View className="flex-row flex-wrap gap-2">
             {filterData[key].map((item) => (
               <Chip

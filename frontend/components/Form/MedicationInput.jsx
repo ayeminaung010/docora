@@ -7,6 +7,7 @@ import CustomButton from "../Buttons/CustomButton";
 import SegmentedControl, { yesNo } from "../UI/SegmentedControl";
 import Dropdown from "./Dropdown";
 import TextField from "./TextField";
+import { useI18n } from "../../i18n";
 
 const amount = [
   { label: "50mg", value: "50mg" },
@@ -41,6 +42,7 @@ const MedicationInput = ({
   onRadioChange,
   containerStyle = {},
 }) => {
+  const { t } = useI18n();
   const [medicationValue, setMedicationValue] = React.useState(initialValue);
   const [medicationName, setMedicationName] = React.useState("");
   const [selectedAmount, setSelectedAmount] = React.useState("");
@@ -77,12 +79,12 @@ const MedicationInput = ({
 
   return (
     <View style={containerStyle} className="mb-5">
-      {showTitle && <Text className="text-sm font-semibold text-ink mb-2">{titleText}</Text>}
+      {showTitle && <Text className="text-sm font-semibold text-ink mb-2">{t(titleText)}</Text>}
       <SegmentedControl options={yesNo} value={medicationValue} onChange={handleRadioChange} className="w-44" />
 
       {haveMedication && (
         <View className="mt-3 p-4 bg-card rounded-[20px] border border-rule">
-          <Text className="text-[15px] font-semibold text-ink mb-3">{subTitle}</Text>
+          <Text className="text-[15px] font-semibold text-ink mb-3">{t(subTitle)}</Text>
 
           {medications.map((medication, index) => (
             <View
@@ -95,14 +97,14 @@ const MedicationInput = ({
               <View className="flex-1">
                 <Text className="text-[15px] font-semibold text-ink">{medication.name}</Text>
                 <Text className="text-sm text-muted">
-                  {medication.amount}, {medication.times}
+                  {medication.amount}, {t(medication.times)}
                 </Text>
               </View>
               <Pressable
                 onPress={() => removeMedication(index)}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={`Remove ${medication.name}`}
+                accessibilityLabel={t("Remove {name}", { name: medication.name })}
               >
                 <Ionicons name="close-circle" size={22} color={colors.faint} />
               </Pressable>

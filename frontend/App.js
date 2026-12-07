@@ -12,6 +12,7 @@ import {
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import AuthProvider from "./components/Providers/AuthProvider";
 import "./global.css";
+import { I18nProvider } from "./i18n";
 import { navigationRef } from "./navigation/NavigationService";
 import RootNavigator from "./navigation/RootNavigator";
 
@@ -42,13 +43,15 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      <NavigationContainer ref={navigationRef}>
-        <AuthProvider>
-          <QueryClientProvider client={queryClient}>
-            <RootNavigator />
-          </QueryClientProvider>
-        </AuthProvider>
-      </NavigationContainer>
+      <I18nProvider>
+        <NavigationContainer ref={navigationRef}>
+          <AuthProvider>
+            <QueryClientProvider client={queryClient}>
+              <RootNavigator />
+            </QueryClientProvider>
+          </AuthProvider>
+        </NavigationContainer>
+      </I18nProvider>
     </SafeAreaProvider>
   );
 }

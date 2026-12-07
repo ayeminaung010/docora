@@ -9,30 +9,37 @@ import { useNavigation } from "@react-navigation/native";
 import { Pressable, Text, View } from "react-native";
 import Avatar from "../UI/Avatar";
 import { colors } from "../../constant/theme";
+import { useI18n } from "../../i18n";
+import LanguageSwitch from "../UI/LanguageSwitch";
 
 const iconLibraries = { MaterialCommunityIcons, FontAwesome5, FontAwesome6, MaterialIcons, Ionicons };
 
 // A titled, grouped panel (iOS inset-grouped style) with an optional Edit action.
-export const ProfileEditCard = ({ title, children, onEdit }) => (
+export const ProfileEditCard = ({ title, children, onEdit }) => {
+  const { t } = useI18n();
+  return (
   <View className="w-full mt-6">
     <View className="flex-row items-center justify-between mb-2 px-1">
       <Text accessibilityRole="header" className="text-[15px] font-semibold text-ink">
-        {title}
+        {t(title)}
       </Text>
       {onEdit && (
-        <Pressable onPress={onEdit} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Edit ${title}`}>
-          <Text className="text-[15px] font-semibold text-primary">Edit</Text>
+        <Pressable onPress={onEdit} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("Edit {section}", { section: t(title) })}>
+          <Text className="text-[15px] font-semibold text-primary">{t("Edit")}</Text>
         </Pressable>
       )}
     </View>
     <View className="bg-card rounded-[20px] overflow-hidden">{children}</View>
   </View>
-);
+  );
+};
 
 // Photo, name and Edit link at the top of the own-profile screens.
-export const ProfileHeader = ({ name, meta, photoUri, uploading, progress, onPhotoPress, onEdit }) => (
+export const ProfileHeader = ({ name, meta, photoUri, uploading, progress, onPhotoPress, onEdit }) => {
+  const { t } = useI18n();
+  return (
   <View className="flex-row items-center gap-4 mt-5">
-    <Pressable onPress={onPhotoPress} disabled={uploading} accessibilityRole="button" accessibilityLabel="Change profile photo">
+    <Pressable onPress={onPhotoPress} disabled={uploading} accessibilityRole="button" accessibilityLabel={t("Change profile photo")}>
       <Avatar source={photoUri ? { uri: photoUri } : require("../../assets/profile/profile_m.png")} size={76} radius={22} />
       {uploading && (
         <View className="absolute inset-0 rounded-[22px] bg-ink/50 items-center justify-center">
@@ -47,13 +54,15 @@ export const ProfileHeader = ({ name, meta, photoUri, uploading, progress, onPho
       <Text className="text-[20px] font-semibold text-ink">{name}</Text>
       {meta ? <Text className="text-[15px] text-muted mt-0.5">{meta}</Text> : null}
     </View>
-    <Pressable onPress={onEdit} hitSlop={8} accessibilityRole="button" accessibilityLabel="Edit profile">
-      <Text className="text-[15px] font-semibold text-primary">Edit</Text>
+    <Pressable onPress={onEdit} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("Edit profile")}>
+      <Text className="text-[15px] font-semibold text-primary">{t("Edit")}</Text>
     </Pressable>
   </View>
-);
+  );
+};
 
 export const InfoRow = ({ item, last }) => {
+  const { t } = useI18n();
   const Icon = iconLibraries[item.icon.library] || Ionicons;
   return (
     <View className="flex-row items-center gap-3.5 pl-4">
@@ -61,8 +70,8 @@ export const InfoRow = ({ item, last }) => {
         <Icon name={item.icon.name} size={17} color={colors.muted} />
       </View>
       <View className={`flex-1 py-3.5 pr-4 ${last ? "" : "border-b border-rule"}`}>
-        <Text className="text-[13px] text-muted">{item.title}</Text>
-        <Text className="text-base text-ink mt-0.5">{item.value}</Text>
+        <Text className="text-[13px] text-muted">{t(item.title)}</Text>
+        <Text className="text-base text-ink mt-0.5">{t(item.value)}</Text>
       </View>
     </View>
   );
@@ -86,9 +95,19 @@ const settingsOptions = [
 
 export const SettingCard = ({ onLogoutPress }) => {
   const navigation = useNavigation();
+  const { t } = useI18n();
 
   return (
     <ProfileEditCard title="Account">
+      <View className="flex-row items-center gap-3.5 pl-4">
+        <View className="w-9 h-9 rounded-xl items-center justify-center bg-background">
+          <Ionicons name="language-outline" size={18} color={colors.muted} />
+        </View>
+        <View className="flex-1 flex-row items-center justify-between py-2.5 pr-3 border-b border-rule">
+          <Text className="text-base text-ink">{t("Language")}</Text>
+          <LanguageSwitch />
+        </View>
+      </View>
       {settingsOptions.map((item, index) => (
         <Pressable
           key={item.label}
@@ -104,7 +123,7 @@ export const SettingCard = ({ onLogoutPress }) => {
               index === settingsOptions.length - 1 ? "" : "border-b border-rule"
             }`}
           >
-            <Text className={`text-base ${item.danger ? "text-danger" : "text-ink"}`}>{item.label}</Text>
+            <Text className={`text-base ${item.danger ? "text-danger" : "text-ink"}`}>{t(item.label)}</Text>
             {!item.danger && <Ionicons name="chevron-forward" size={18} color={colors.faint} />}
           </View>
         </Pressable>

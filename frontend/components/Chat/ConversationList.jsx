@@ -6,10 +6,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../../constant/theme";
 import SearchField from "../Form/SearchField";
 import EmptyState from "../UI/EmptyState";
+import { useI18n } from "../../i18n";
 
 // Inbox shared by the patient and doctor Chat tabs.
 // conversation: { id, name, message, time, isMissedCall, isSeen, profileImage }
 const ConversationRow = ({ item, onPress, last }) => {
+  const { t } = useI18n();
   const unread = !item.isSeen;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" className="flex-row items-center gap-3.5 pl-4 bg-card active:bg-primary-wash">
@@ -29,7 +31,7 @@ const ConversationRow = ({ item, onPress, last }) => {
           >
             {item.message}
           </Text>
-          {unread && !item.isMissedCall && <View accessibilityLabel="Unread" className="w-2 h-2 rounded-full bg-primary" />}
+          {unread && !item.isMissedCall && <View accessibilityLabel={t("Unread")} className="w-2 h-2 rounded-full bg-primary" />}
         </View>
       </View>
     </Pressable>
@@ -38,6 +40,7 @@ const ConversationRow = ({ item, onPress, last }) => {
 
 export default function ConversationList({ conversations, onOpen }) {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const visible = conversations.filter((c) => c.name.toLowerCase().includes(query));
@@ -45,7 +48,7 @@ export default function ConversationList({ conversations, onOpen }) {
   return (
     <View style={{ paddingTop: insets.top + 12 }} className="flex-1 bg-background px-5">
       <Text accessibilityRole="header" className="font-display text-[30px] leading-9 text-ink">
-        Messages
+        {t("Messages")}
       </Text>
       <SearchField className="mt-4" placeholder="Search by name" value={search} onChangeText={setSearch} />
 
@@ -65,7 +68,7 @@ export default function ConversationList({ conversations, onOpen }) {
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           query ? (
-            <EmptyState icon="search-outline" title="No matches" body={`Nobody called "${search.trim()}" in your messages.`} />
+            <EmptyState icon="search-outline" title="No matches" body={t('Nobody called "{name}" in your messages.', { name: search.trim() })} />
           ) : (
             <EmptyState icon="chatbubbles-outline" title="No messages yet" body="Conversations start after a booked visit." />
           )

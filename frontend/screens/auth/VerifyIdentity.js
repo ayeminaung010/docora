@@ -16,11 +16,14 @@ import {
 import { deleteFile, getFileURL, uploadFile } from "../../utils/fileUpload";
 import { useAuth } from "../../components/Providers/AuthProvider";
 import { colors } from "../../constant/theme";
+import { useI18n } from "../../i18n";
 
 // Upload slot for one verification document: empty, uploading, or attached.
-const UploadTile = ({ label, icon, file, uploading, progress, deleting, busy, onPick, onRemove }) => (
+const UploadTile = ({ label, icon, file, uploading, progress, deleting, busy, onPick, onRemove }) => {
+  const { t } = useI18n();
+  return (
   <View className="mb-5">
-    <Text className="text-sm font-semibold text-ink mb-2">{label}</Text>
+    <Text className="text-sm font-semibold text-ink mb-2">{t(label)}</Text>
     {file ? (
       <View className="flex-row items-center gap-3 bg-card border border-rule rounded-[14px] px-4 py-3.5">
         <Ionicons name="checkmark-circle" size={20} color={colors.success} />
@@ -28,13 +31,13 @@ const UploadTile = ({ label, icon, file, uploading, progress, deleting, busy, on
           {file.name}
         </Text>
         <Pressable onPress={onPick} disabled={busy} hitSlop={8} accessibilityRole="button">
-          <Text className="text-[15px] font-semibold text-primary">Replace</Text>
+          <Text className="text-[15px] font-semibold text-primary">{t("Replace")}</Text>
         </Pressable>
         <Pressable onPress={onRemove} disabled={busy} hitSlop={8} accessibilityRole="button">
           {deleting ? (
             <ActivityIndicator size="small" color={colors.danger} />
           ) : (
-            <Text className="text-[15px] font-semibold text-danger">Remove</Text>
+            <Text className="text-[15px] font-semibold text-danger">{t("Remove")}</Text>
           )}
         </Pressable>
       </View>
@@ -43,23 +46,25 @@ const UploadTile = ({ label, icon, file, uploading, progress, deleting, busy, on
         onPress={onPick}
         disabled={busy}
         accessibilityRole="button"
-        accessibilityLabel={`Upload ${label}`}
+        accessibilityLabel={t("Upload {document}", { document: t(label) })}
         className="flex-row items-center gap-4 px-4 py-5 rounded-[16px] border border-dashed border-faint bg-card active:bg-primary-wash"
       >
         <View className="w-11 h-11 rounded-xl bg-primary-wash items-center justify-center">
           <Ionicons name={icon} size={22} color={colors.primary} />
         </View>
         <View className="flex-1">
-          <Text className="text-[15px] font-semibold text-ink">Choose a file</Text>
-          <Text className="text-sm text-muted mt-0.5">PDF, JPG or PNG, up to 5 MB</Text>
+          <Text className="text-[15px] font-semibold text-ink">{t("Choose a file")}</Text>
+          <Text className="text-sm text-muted mt-0.5">{t("PDF, JPG or PNG, up to 5 MB")}</Text>
         </View>
       </Pressable>
     )}
-    {uploading && <LoadingOverlay message={`Uploading ${label.toLowerCase()}…`} progress={progress} />}
+    {uploading && <LoadingOverlay message={t("Uploading {document}…", { document: t(label) })} progress={progress} />}
   </View>
-);
+  );
+};
 
 const VerifyIdentity = ({ navigation }) => {
+  const { t } = useI18n();
   const [licenseNo, setlicenseNo] = useState("US-MED-84321A");
   const [countryValue, setCountryValue] = useState(null);
   const [specialtyValue, setSpecialtyValue] = useState(null);
@@ -130,7 +135,7 @@ const VerifyIdentity = ({ navigation }) => {
         const asset = result.assets[0];
 
         if (asset.size > 5 * 1024 * 1024) {
-          alert("File is too large! Maximum size is 5MB.");
+          alert(t("This file is over 5 MB. Choose a smaller one."));
           return;
         }
 
@@ -179,14 +184,14 @@ const VerifyIdentity = ({ navigation }) => {
           }
         } catch (uploadError) {
           console.error("Upload error:", uploadError);
-          alert("Error uploading file: " + uploadError.message);
+          alert(t("Couldn't upload the file: {reason}", { reason: uploadError.message }));
         } finally {
           setIsUploading(false);
         }
       }
     } catch (err) {
       console.log(err);
-      alert("Error while uploading file", err);
+      alert(t("Couldn't upload the file. Try again."));
     }
   };
 
@@ -260,7 +265,7 @@ const VerifyIdentity = ({ navigation }) => {
       onScrollBeginDrag={() => handleDropdownOpen(null)}
     >
       <Text className="text-base leading-6 text-muted mb-6">
-        We check these details against your license before patients can book you. It usually takes a day or two.
+        {t("We check these details against your license before patients can book you. It usually takes a day or two.")}
       </Text>
 
       <TextField
@@ -272,7 +277,7 @@ const VerifyIdentity = ({ navigation }) => {
         className="mb-5"
       />
       <View className="mb-5" style={{ zIndex: 3000 }}>
-        <Text className="text-sm font-semibold text-ink mb-2">Issuing country</Text>
+        <Text className="text-sm font-semibold text-ink mb-2">{t("Issuing country")}</Text>
         <Dropdown
           data={countries}
           open={countryOpen}
@@ -285,7 +290,7 @@ const VerifyIdentity = ({ navigation }) => {
         />
       </View>
       <View className="mb-5" style={{ zIndex: 2000 }}>
-        <Text className="text-sm font-semibold text-ink mb-2">Specialty</Text>
+        <Text className="text-sm font-semibold text-ink mb-2">{t("Specialty")}</Text>
         <Dropdown
           data={specialtyRole}
           open={specialtyOpen}
@@ -298,7 +303,7 @@ const VerifyIdentity = ({ navigation }) => {
         />
       </View>
       <View className="mb-6" style={{ zIndex: 1000 }}>
-        <Text className="text-sm font-semibold text-ink mb-2">Years of experience</Text>
+        <Text className="text-sm font-semibold text-ink mb-2">{t("Years of experience")}</Text>
         <Dropdown
           data={experienceYears}
           open={experienceOpen}
