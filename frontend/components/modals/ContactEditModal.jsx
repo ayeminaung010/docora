@@ -3,6 +3,7 @@ import { Text } from "react-native";
 import BaseModal from "./BaseModal";
 import CustomButton from "../Buttons/CustomButton";
 import FormField from "../Form/FormField";
+import { useI18n } from "../../i18n";
 
 const ContactEditModal = ({ 
   visible, 
@@ -11,6 +12,7 @@ const ContactEditModal = ({
   onSubmit,
   isLoading
 }) => {
+  const { t } = useI18n();
   const [localFormData, setLocalFormData] = useState({
     email: "",
     phone: "",
@@ -98,7 +100,7 @@ const ContactEditModal = ({
       />
       {localFormData.email !== "" && !isValidEmail(localFormData.email) && (
         <Text className="text-danger text-sm -mt-2 mb-3">
-          Enter an email like name@example.com
+          {t("Enter an email like name@example.com")}
         </Text>
       )}
 

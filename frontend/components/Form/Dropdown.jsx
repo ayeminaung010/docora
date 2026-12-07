@@ -1,114 +1,78 @@
-import DropDownPicker from "react-native-dropdown-picker";
-import { useState } from "react";
-import { StyleSheet } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { colors } from "../../constant/theme";
+import { useI18n } from "../../i18n";
+import CustomButton from "../Buttons/CustomButton";
+import BaseModal from "../modals/BaseModal";
 
+// Select field that lists its options in a bottom sheet, so the list can never slide under other content.
+// `open` / `setOpen` stay with the caller as before; with `multiple` the sheet stays open until Done.
 export default function Dropdown({
   data,
   value,
   setValue,
-  mode,
   multiple = false,
   disabled = false,
   placeholder,
-  zIndex,
   open,
-  containerWidth="100%",
-  width = "100%",
   setOpen,
   onOpen,
+  containerWidth = "100%",
 }) {
-  const [items, setItems] = useState(data);
+  const { t } = useI18n();
+  const selected = multiple ? value || [] : value;
+  const labelOf = (v) => t(data.find((item) => item.value === v)?.label ?? v);
+  const shown = multiple ? selected.map(labelOf).join(", ") : selected ? labelOf(selected) : "";
 
-  const handleSetOpen = (openState) => {
-    if (openState && onOpen) {
-      onOpen();
+  const choose = (v) => {
+    if (!multiple) {
+      setValue(v);
+      setOpen(false);
+    } else {
+      setValue(selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v]);
     }
-    setOpen(openState);
   };
 
   return (
-    <DropDownPicker
-      listMode="SCROLLVIEW"
-      open={open}
-      value={value}
-      items={items}
-      setOpen={handleSetOpen}
-      setValue={setValue}
-      setItems={setItems}
-      placeholder={placeholder}
-      mode={mode}
-      disabled={disabled}
-      multiple={multiple}
-       containerStyle={{width: containerWidth}}
-      style={[styles.dropdown, { width: width}]}
-      dropDownContainerStyle={[styles.dropdownContainer, { width:width }]}
-      textStyle={styles.dropdownText}
-      placeholderStyle={styles.placeholder}
-      listItemContainerStyle={styles.listItemContainer}
-      listItemLabelStyle={styles.listItemLabel}
-      selectedItemContainerStyle={styles.selectedItemContainer}
-      selectedItemLabelStyle={styles.selectedItemLabel}
-      arrowIconStyle={styles.arrowIcon}
-      tickIconStyle={styles.tickIcon}
-      zIndex={zIndex}
-      disabledStyle={{ opacity: 0.45 }}
-      zIndexInverse={3000}
-      badgeColors={colors.primaryWash}
-      badgeTextStyle={{ color: colors.primary, fontWeight: "600" }}
-      badgeDotColors={[colors.primary]}
-    />
+    <View style={{ width: containerWidth }}>
+      <Pressable
+        disabled={disabled}
+        onPress={() => {
+          onOpen?.();
+          setOpen(true);
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={shown ? `${t(placeholder)}: ${shown}` : t(placeholder)}
+        className={`h-[52px] px-4 flex-row items-center gap-2 bg-card border rounded-[14px] ${
+          open ? "border-primary" : "border-rule"
+        } ${disabled ? "opacity-45" : ""}`}
+      >
+        <Text numberOfLines={1} className={`flex-1 text-base ${shown ? "text-ink" : "text-faint"}`}>
+          {shown || t(placeholder)}
+        </Text>
+        <Ionicons name="chevron-down" size={18} color={colors.muted} />
+      </Pressable>
+
+      <BaseModal visible={!!open} onClose={() => setOpen(false)} title={placeholder}>
+        <ScrollView style={{ maxHeight: 360 }} showsVerticalScrollIndicator={false} className="bg-card rounded-[16px]">
+          {data.map((item, i) => {
+            const active = multiple ? selected.includes(item.value) : selected === item.value;
+            return (
+              <Pressable
+                key={item.value}
+                onPress={() => choose(item.value)}
+                accessibilityRole={multiple ? "checkbox" : "radio"}
+                accessibilityState={{ checked: active }}
+                className={`flex-row items-center gap-3 px-4 h-12 active:bg-primary-wash ${i ? "border-t border-rule" : ""}`}
+              >
+                <Text className={`flex-1 text-base ${active ? "font-semibold text-primary" : "text-ink"}`}>{t(item.label)}</Text>
+                {active && <Ionicons name="checkmark" size={20} color={colors.primary} />}
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        {multiple && <CustomButton title="Done" onPress={() => setOpen(false)} className="mt-4" />}
+      </BaseModal>
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  dropdown: {
-    borderColor: colors.rule,
-    borderWidth: 1,
-    borderRadius: 14,
-    backgroundColor: colors.card,
-    paddingHorizontal: 16,
-    minHeight: 52,
-  },
-  dropdownContainer: {
-    borderColor: colors.rule,
-    borderWidth: 1,
-    borderRadius: 14,
-    backgroundColor: colors.card,
-    maxHeight: 300,
-    marginTop: 4,
-  },
-  dropdownText: {
-    fontSize: 16,
-    color: colors.ink,
-  },
-  placeholder: {
-    fontSize: 16,
-    color: colors.faint,
-  },
-  listItemContainer: {
-    paddingHorizontal: 16,
-    height: 48,
-  },
-  listItemLabel: {
-    fontSize: 16,
-    color: colors.ink,
-  },
-  selectedItemContainer: {
-    backgroundColor: colors.primaryWash,
-  },
-  selectedItemLabel: {
-    color: colors.primary,
-    fontWeight: "600",
-  },
-  arrowIcon: {
-    width: 18,
-    height: 18,
-    tintColor: colors.muted,
-  },
-  tickIcon: {
-    width: 18,
-    height: 18,
-    tintColor: colors.primary,
-  },
-});

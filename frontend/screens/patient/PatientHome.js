@@ -18,8 +18,10 @@ import {
   Psychiatrist,
 } from "../../constant/data/doctorDetails";
 import { colors } from "../../constant/theme";
+import { useI18n } from "../../i18n";
 
 export default function PatientHome({ navigation }) {
+  const { t } = useI18n();
   const { mutate: searchByName, isPending: isSearching } = useFilterByName();
   const performSearch = (term) => {
     const value = term.trim();
@@ -34,8 +36,8 @@ export default function PatientHome({ navigation }) {
         });
       },
       onError: (error) => {
-        const message = error?.response?.data?.message || error?.message || "Search failed";
-        Alert.alert("Unable to search", message);
+        const message = error?.response?.data?.message || error?.message || t("Search failed");
+        Alert.alert(t("Unable to search"), message);
       },
     });
   };
@@ -47,32 +49,32 @@ export default function PatientHome({ navigation }) {
     {
       id: 1,
       name: "General Physician",
-      icon: <GeneralPhysician width={24} height={24} />,
+      icon: <GeneralPhysician width={24} height={24} color={colors.primary} />,
     },
     {
       id: 2,
       name: "Dermatologist",
-      icon: <Dermatologist width={24} height={24} />,
+      icon: <Dermatologist width={24} height={24} color={colors.primary} />,
     },
     {
       id: 3,
       name: "Pediatrician",
-      icon: <Pediatrician width={24} height={24} />,
+      icon: <Pediatrician width={24} height={24} color={colors.primary} />,
     },
     {
       id: 4,
       name: "Dentist",
-      icon: <Dentist width={24} height={24} />,
+      icon: <Dentist width={24} height={24} color={colors.primary} />,
     },
     {
       id: 5,
       name: "Cardiologist",
-      icon: <Cardiologist width={24} height={24} />,
+      icon: <Cardiologist width={24} height={24} color={colors.primary} />,
     },
     {
       id: 6,
       name: "Psychiatrist",
-      icon: <Psychiatrist width={24} height={24} />,
+      icon: <Psychiatrist width={24} height={24} color={colors.primary} />,
     },
   ];
 
@@ -110,16 +112,16 @@ export default function PatientHome({ navigation }) {
           <Pressable
             onPress={() => navigation.navigate("Notifications")}
             accessibilityRole="button"
-            accessibilityLabel="Notifications"
+            accessibilityLabel={t("Notifications")}
             className="w-11 h-11 rounded-full bg-card border border-rule items-center justify-center active:opacity-70"
           >
             <Ionicons name="notifications-outline" size={20} color={colors.ink} />
           </Pressable>
         </View>
 
-        {firstName ? <Text className="text-[15px] text-muted">Hi, {firstName}</Text> : null}
+        {firstName ? <Text className="text-[15px] text-muted">{t("Hi, {name}", { name: firstName })}</Text> : null}
         <Text accessibilityRole="header" className="font-display text-[32px] leading-[38px] text-ink mb-4">
-          Find a doctor
+          {t("Find a doctor")}
         </Text>
 
         <SearchField
@@ -131,7 +133,7 @@ export default function PatientHome({ navigation }) {
         />
 
         <Text accessibilityRole="header" className="text-[17px] font-semibold text-ink mt-8 mb-3">
-          Browse by specialty
+          {t("Browse by specialty")}
         </Text>
         <View className="bg-card rounded-[20px] overflow-hidden">
           <View className="flex-row flex-wrap -mr-px -mb-px">
@@ -142,7 +144,7 @@ export default function PatientHome({ navigation }) {
         </View>
 
         <Text accessibilityRole="header" className="text-[17px] font-semibold text-ink mt-8 mb-3">
-          Popular doctors
+          {t("Popular doctors")}
         </Text>
         {popularDoctorsMutation.isPending ? (
           <DoctorListSkeleton />
@@ -156,7 +158,7 @@ export default function PatientHome({ navigation }) {
               className="pb-4"
             />
             <Pressable onPress={loadPopularDoctors} accessibilityRole="button" className="self-center px-4 h-10 justify-center">
-              <Text className="text-[15px] font-semibold text-primary">Try again</Text>
+              <Text className="text-[15px] font-semibold text-primary">{t("Try again")}</Text>
             </Pressable>
           </View>
         ) : popularDoctors.length === 0 ? (

@@ -277,7 +277,7 @@ export const allTimeSlots = {
 export const consultationChannels = [
   {
     id: 1,
-    title: "Audio Call ",
+    title: "Audio call",
     iconLibrary: "Ionicons",
     iconName: "call-outline",
     description: "Audio Call Consultation",
@@ -287,7 +287,7 @@ export const consultationChannels = [
   },
   {
     id: 2,
-    title: "Video Call ",
+    title: "Video call",
     iconLibrary: "Ionicons",
     iconName: "videocam-outline",
     description: "Video Call Consultation",
@@ -297,7 +297,7 @@ export const consultationChannels = [
   },
   {
     id: 3,
-    title: "Chat ",
+    title: "Chat",
     iconLibrary: "MaterialCommunityIcons",
     iconName: "message-text-outline",
     description: "Chat consultation",

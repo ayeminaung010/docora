@@ -1,10 +1,19 @@
-import Cardiologist from "../../assets/icon/specialty/cardiologist.svg";
-import Dentist from "../../assets/icon/specialty/dentist.svg";
-import Dermatologist from "../../assets/icon/specialty/dermatologist.svg";
-import GeneralPhysician from "../../assets/icon/specialty/general.svg";
-import Pediatrician from "../../assets/icon/specialty/pediatrician.svg";
-import Psychiatrist from "../../assets/icon/specialty/psychiatrist.svg";
+import { Image } from "react-native";
+import { colors } from "../theme";
 
+// Specialty icons are line-art PNGs, tinted to the palette. (The old SVGs only wrapped these bitmaps,
+// and their shared pattern ids made them render blank on stacked screens on web.)
+const pngIcon = (source) =>
+  function SpecialtyIcon({ width = 24, height = width, color = colors.ink }) {
+    return <Image source={source} style={{ width, height, tintColor: color }} accessibilityIgnoresInvertColors />;
+  };
+
+const Cardiologist = pngIcon(require("../../assets/icon/specialty/cardiologist.png"));
+const Dentist = pngIcon(require("../../assets/icon/specialty/dentist.png"));
+const Dermatologist = pngIcon(require("../../assets/icon/specialty/dermatologist.png"));
+const GeneralPhysician = pngIcon(require("../../assets/icon/specialty/general.png"));
+const Pediatrician = pngIcon(require("../../assets/icon/specialty/pediatrician.png"));
+const Psychiatrist = pngIcon(require("../../assets/icon/specialty/psychiatrist.png"));
 
 const specialtyIconMap = {
   "General Physician": GeneralPhysician,
@@ -13,6 +22,7 @@ const specialtyIconMap = {
   "Cardiologist": Cardiologist,
   "Psychiatrist": Psychiatrist,
   "Dental": Dentist,
+  "Dentist": Dentist,
 };
 
 //export svg icons for doctor specialities

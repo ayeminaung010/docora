@@ -5,18 +5,20 @@ import { Pressable, Text, View } from "react-native";
 import Avatar from "../UI/Avatar";
 import { specialtyIconMap } from "../../constant/data/doctorDetails";
 import { colors } from "../../constant/theme";
+import { useI18n } from "../../i18n";
 
 const formatRating = (rating) => (typeof rating === "number" ? rating.toFixed(1) : rating);
 
 export default function PopularDoctorsCard({ item, doctorId = item?.userId?._id }) {
   const Icon = specialtyIconMap[item?.specialty];
   const navigation = useNavigation();
+  const { t } = useI18n();
 
   return (
     <Pressable
       onPress={() => navigation.navigate("DoctorProfile", { doctorId })}
       accessibilityRole="button"
-      accessibilityLabel={`${item?.name}, ${item?.specialty}`}
+      accessibilityLabel={`${item?.name}, ${t(item?.specialty)}`}
       className="flex-row items-center gap-3.5 bg-card rounded-[18px] p-3.5 mb-2.5 active:opacity-80"
     >
       <Avatar source={item?.profileUrl ? { uri: item.profileUrl } : require("../../assets/profile/profile_m.png")} size={56} radius={16} />
@@ -27,7 +29,7 @@ export default function PopularDoctorsCard({ item, doctorId = item?.userId?._id 
         <View className="flex-row items-center gap-1.5 mt-1">
           {Icon ? <Icon width={14} height={14} /> : null}
           <Text numberOfLines={1} className="text-sm text-muted">
-            {item?.specialty}
+            {t(item?.specialty)}
           </Text>
         </View>
       </View>

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AppointmentDCard from "../../components/Card/AppointmentDCard";
 import { useAuth } from "../../components/Providers/AuthProvider";
 import { colors } from "../../constant/theme";
+import { t, useI18n } from "../../i18n";
 
 // shortcut: sample day until the doctor appointments endpoint is wired in.
 const today = [
@@ -34,7 +35,7 @@ const TimelineRow = ({ item, last }) => {
       </View>
       <View className={`flex-1 ml-3 mb-2 px-4 py-3 rounded-[14px] ${next ? "bg-primary-wash" : "bg-card"}`}>
         <Text className={`text-base font-semibold ${done ? "text-muted" : "text-ink"}`}>{item.name}</Text>
-        <Text className="text-sm text-muted mt-0.5">{done ? `${item.reason}, finished` : item.reason}</Text>
+        <Text className="text-sm text-muted mt-0.5">{done ? t("{reason}, finished", { reason: item.reason }) : item.reason}</Text>
       </View>
     </View>
   );
@@ -46,13 +47,14 @@ const ActionRow = ({ icon, label, onPress, last }) => (
       <Ionicons name={icon} size={18} color={colors.muted} />
     </View>
     <View className={`flex-1 flex-row items-center justify-between py-4 pr-4 ${last ? "" : "border-b border-rule"}`}>
-      <Text className="text-base text-ink">{label}</Text>
+      <Text className="text-base text-ink">{t(label)}</Text>
       <Ionicons name="chevron-forward" size={18} color={colors.faint} />
     </View>
   </Pressable>
 );
 
 export default function HomeScreen({ navigation }) {
+  const { t, formatDate } = useI18n();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const left = today.filter((a) => a.state !== "done").length;
@@ -67,32 +69,32 @@ export default function HomeScreen({ navigation }) {
       <View className="flex-row items-center gap-3">
         <Avatar source={require("../../assets/profile/profile_m.png")} size={44} radius={14} />
         <View className="flex-1">
-          <Text className="text-sm text-muted">{greeting()}</Text>
-          <Text className="text-[17px] font-semibold text-ink">Dr. {user?.name || "John Smith"}</Text>
+          <Text className="text-sm text-muted">{t(greeting())}</Text>
+          <Text className="text-[17px] font-semibold text-ink">{t("Dr. {name}", { name: user?.name || t("John Smith") })}</Text>
         </View>
         <Pressable
           onPress={() => navigation.navigate("Notifications")}
           accessibilityRole="button"
-          accessibilityLabel="Notifications"
+          accessibilityLabel={t("Notifications")}
           className="w-11 h-11 rounded-full bg-card border border-rule items-center justify-center active:opacity-70"
         >
           <Ionicons name="notifications-outline" size={20} color={colors.ink} />
         </Pressable>
       </View>
 
-      <Text className="text-[15px] text-muted mt-7">{format(new Date(), "EEEE, d MMMM")}</Text>
+      <Text className="text-[15px] text-muted mt-7">{formatDate(new Date(), "long")}</Text>
       <Text accessibilityRole="header" className="font-display text-[30px] leading-[38px] text-ink mt-1">
-        {today.length} visits today, {left} still to go.
+        {t("{n} visits today, {left} still to go.", { n: today.length, left })}
       </Text>
       <Pressable onPress={() => navigation.navigate("Chat")} accessibilityRole="link" className="self-start mt-2">
         <Text className="text-[15px] font-semibold text-primary">
-          {chatsWaiting} chats waiting for a reply
+          {t(chatsWaiting === 1 ? "1 chat waiting for a reply" : "{n} chats waiting for a reply", { n: chatsWaiting })}
         </Text>
       </Pressable>
 
       {next && (
         <>
-          <Text className="text-[15px] font-semibold text-ink mt-8 mb-3">Up next</Text>
+          <Text className="text-[15px] font-semibold text-ink mt-8 mb-3">{t("Up next")}</Text>
           <AppointmentDCard
             patientProfile={require("../../assets/profile/patient_m.png")}
             patientName={next.name}
@@ -108,9 +110,9 @@ export default function HomeScreen({ navigation }) {
       )}
 
       <View className="flex-row items-baseline justify-between mt-8 mb-3">
-        <Text className="text-[15px] font-semibold text-ink">Today</Text>
+        <Text className="text-[15px] font-semibold text-ink">{t("Today")}</Text>
         <Pressable onPress={() => navigation.navigate("Schedule")} hitSlop={8} accessibilityRole="link">
-          <Text className="text-[15px] font-semibold text-primary">Full schedule</Text>
+          <Text className="text-[15px] font-semibold text-primary">{t("Full schedule")}</Text>
         </Pressable>
       </View>
       {today.map((item, i) => (

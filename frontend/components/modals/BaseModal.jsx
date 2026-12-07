@@ -3,10 +3,12 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, View } from "re
 import Animated, { SlideInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../../constant/theme";
+import { useI18n } from "../../i18n";
 
 // Bottom sheet used for every edit form, filter and confirmation.
 const BaseModal = ({ visible, onClose, title, subtitle, children }) => {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
 
   return (
     <Modal animationType="fade" transparent visible={visible} onRequestClose={onClose} statusBarTranslucent>
@@ -17,7 +19,7 @@ const BaseModal = ({ visible, onClose, title, subtitle, children }) => {
         <Pressable
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t("Close")}
           className="absolute inset-0 bg-ink/40"
         />
         {/* Reanimated views don't take className, so the styled sheet sits inside. */}
@@ -27,15 +29,15 @@ const BaseModal = ({ visible, onClose, title, subtitle, children }) => {
           <View className="flex-row items-start justify-between gap-3 mb-5">
             <View className="flex-1">
               <Text accessibilityRole="header" className="font-display text-[22px] text-ink">
-                {title}
+                {t(title)}
               </Text>
-              {subtitle ? <Text className="text-[15px] text-muted mt-1">{subtitle}</Text> : null}
+              {subtitle ? <Text className="text-[15px] text-muted mt-1">{t(subtitle)}</Text> : null}
             </View>
             <Pressable
               onPress={onClose}
               hitSlop={6}
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel={t("Close")}
               className="w-9 h-9 rounded-full bg-card border border-rule items-center justify-center"
             >
               <Ionicons name="close" size={18} color={colors.ink} />

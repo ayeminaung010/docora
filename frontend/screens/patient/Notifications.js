@@ -6,8 +6,10 @@ import { CustomHeader } from "../../components/UI/Header";
 import { notifications } from "../../constant/data/notification";
 import { colors } from "../../constant/theme";
 import { notiSorting } from "../../utils/helper";
+import { useI18n } from "../../i18n";
 
 export default function Notifications({ navigation }) {
+  const { t } = useI18n();
   const [items, setItems] = useState(notifications?.notifications || []);
   const sorted = useMemo(() => notiSorting(items), [items]);
   const unread = items.some((n) => !n.isRead);
@@ -22,7 +24,7 @@ export default function Notifications({ navigation }) {
         navigation={navigation}
         right={
           <Pressable onPress={markAllRead} disabled={!unread} hitSlop={8} accessibilityRole="button">
-            <Text className={`text-[15px] font-semibold ${unread ? "text-primary" : "text-faint"}`}>Mark all read</Text>
+            <Text className={`text-[15px] font-semibold ${unread ? "text-primary" : "text-faint"}`}>{t("Mark all read")}</Text>
           </Pressable>
         }
       />

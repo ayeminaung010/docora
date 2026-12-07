@@ -5,6 +5,7 @@ import Avatar from "../UI/Avatar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../../constant/theme";
 import { BackButton } from "../UI/Header";
+import { useI18n } from "../../i18n";
 
 const COMPOSER_HEIGHT = 72;
 const formatTime = (date) => date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -21,21 +22,25 @@ const Bubble = ({ item }) => {
   );
 };
 
-const IconButton = ({ name, label, onPress }) => (
+const IconButton = ({ name, label, onPress }) => {
+  const { t } = useI18n();
+  return (
   <Pressable
     onPress={onPress}
     hitSlop={6}
     accessibilityRole="button"
-    accessibilityLabel={label}
+    accessibilityLabel={t(label)}
     className="w-11 h-11 rounded-full items-center justify-center active:bg-primary-wash"
   >
     <Ionicons name={name} size={22} color={colors.primary} />
   </Pressable>
-);
+  );
+};
 
 // One-to-one conversation shared by PatientMessenger and DoctorMessenger.
 export default function ChatThread({ name, image, initialMessages, onBack, onOpenProfile }) {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const [messages, setMessages] = useState(initialMessages);
   const [inputText, setInputText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -91,7 +96,7 @@ export default function ChatThread({ name, image, initialMessages, onBack, onOpe
             <Text numberOfLines={1} className="text-[17px] font-semibold text-ink">
               {name}
             </Text>
-            <Text className={`text-sm ${isTyping ? "text-primary" : "text-muted"}`}>{isTyping ? "Typing…" : "Online"}</Text>
+            <Text className={`text-sm ${isTyping ? "text-primary" : "text-muted"}`}>{t(isTyping ? "Typing…" : "Online")}</Text>
           </View>
         </Pressable>
         <IconButton name="videocam-outline" label="Start video call" />
@@ -118,12 +123,12 @@ export default function ChatThread({ name, image, initialMessages, onBack, onOpe
         <IconButton
           name="add"
           label="Attach a file"
-          onPress={() => Alert.alert("Attachments aren't available yet", "You can describe the file in a message for now.")}
+          onPress={() => Alert.alert(t("Attachments aren't available yet"), t("You can describe the file in a message for now."))}
         />
         <TextInput
           value={inputText}
           onChangeText={setInputText}
-          placeholder="Message"
+          placeholder={t("Message")}
           placeholderTextColor={colors.faint}
           multiline
           // web renders a 2-row textarea by default; native grows on its own.
@@ -139,7 +144,7 @@ export default function ChatThread({ name, image, initialMessages, onBack, onOpe
           onPress={sendMessage}
           disabled={!canSend}
           accessibilityRole="button"
-          accessibilityLabel="Send"
+          accessibilityLabel={t("Send")}
           accessibilityState={{ disabled: !canSend }}
           className={`w-11 h-11 rounded-full items-center justify-center ${canSend ? "bg-primary" : "bg-rule"}`}
         >

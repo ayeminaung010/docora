@@ -9,6 +9,7 @@ import SegmentedControl from "../../components/UI/SegmentedControl";
 import { appointmentForDoctor } from "../../constant/data/appointment";
 import { colors } from "../../constant/theme";
 import { isSessionEnd, timeSortingAscending } from "../../utils/helper";
+import { useI18n } from "../../i18n";
 
 const modes = [
   { label: "Upcoming", value: "upcoming" },
@@ -16,6 +17,7 @@ const modes = [
 ];
 
 export default function Schedule() {
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const [mode, setMode] = useState("upcoming");
   const [filterModalVisible, setFilterModalVisible] = useState(false);
@@ -34,12 +36,12 @@ export default function Schedule() {
     <View style={{ paddingTop: insets.top + 12 }} className="flex-1 bg-background px-5">
       <View className="flex-row items-center justify-between">
         <Text accessibilityRole="header" className="font-display text-[30px] leading-9 text-ink">
-          Appointments
+          {t("Appointments")}
         </Text>
         <Pressable
           onPress={() => setFilterModalVisible(true)}
           accessibilityRole="button"
-          accessibilityLabel="Filter appointments"
+          accessibilityLabel={t("Filter appointments")}
           className="w-11 h-11 rounded-full bg-card border border-rule items-center justify-center active:opacity-70"
         >
           <Ionicons name="options-outline" size={20} color={colors.ink} />

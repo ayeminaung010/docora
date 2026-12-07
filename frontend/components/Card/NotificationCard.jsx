@@ -3,6 +3,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 import { colors } from "../../constant/theme";
 import { notiDateFormat } from "../../utils/helper";
+import { useI18n } from "../../i18n";
 
 const styleByType = {
   CALL_STARTED: { icon: <Ionicons name="videocam" size={20} color={colors.primary} />, well: "bg-primary-wash" },
@@ -13,6 +14,7 @@ const styleByType = {
 const fallback = { icon: <Ionicons name="notifications" size={20} color={colors.muted} />, well: "bg-background" };
 
 export default function NotificationCard({ noti }) {
+  const { t } = useI18n();
   const { icon, well } = styleByType[noti?.type] || fallback;
 
   return (
@@ -26,7 +28,7 @@ export default function NotificationCard({ noti }) {
         <View className="flex-1">
           <View className="flex-row items-center gap-2">
             <Text className={`flex-1 text-[15px] text-ink ${noti?.isRead ? "" : "font-semibold"}`}>{noti?.title}</Text>
-            {!noti?.isRead && <View accessibilityLabel="Unread" className="w-2 h-2 rounded-full bg-primary" />}
+            {!noti?.isRead && <View accessibilityLabel={t("Unread")} className="w-2 h-2 rounded-full bg-primary" />}
           </View>
           <Text className="text-sm leading-5 text-muted mt-0.5">{noti?.body}</Text>
           <Text className="text-xs text-faint mt-1.5">{notiDateFormat(noti?.createdAt)}</Text>

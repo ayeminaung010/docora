@@ -8,6 +8,7 @@ import CustomButton from "../../components/Buttons/CustomButton";
 import EmptyState from "../../components/UI/EmptyState";
 import { specialtyIconMap } from "../../constant/data/doctorDetails";
 import { colors } from "../../constant/theme";
+import { t, useI18n } from "../../i18n";
 
 const Row = ({ icon, label, value, last }) => (
   <View className="flex-row items-center gap-3.5 pl-4">
@@ -15,13 +16,14 @@ const Row = ({ icon, label, value, last }) => (
       <Ionicons name={icon} size={17} color={colors.muted} />
     </View>
     <View className={`flex-1 flex-row items-center justify-between py-3.5 pr-4 ${last ? "" : "border-b border-rule"}`}>
-      <Text className="text-base text-ink flex-1">{label}</Text>
-      {value ? <Text className="text-base font-semibold text-ink">{value}</Text> : null}
+      <Text className="text-base text-ink flex-1">{t(label)}</Text>
+      {value ? <Text className="text-base font-semibold text-ink">{t(value)}</Text> : null}
     </View>
   </View>
 );
 
 export default function DoctorProfile({ navigation, route }) {
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const { doctorId } = route?.params || {};
 
@@ -47,7 +49,7 @@ export default function DoctorProfile({ navigation, route }) {
           tone="danger"
           icon="cloud-offline-outline"
           title="Couldn't load this doctor"
-          body={error?.message || "Check your connection and try again."}
+          body={error?.message || t("Check your connection and try again.")}
         />
       </View>
     );
@@ -68,7 +70,7 @@ export default function DoctorProfile({ navigation, route }) {
         <View className="flex-row items-center gap-4">
           <Avatar source={doctor?.profileUrl ? { uri: doctor.profileUrl } : require("../../assets/profile/profile_m.png")} size={88} radius={24} />
           <View className="flex-1">
-            <Text className="font-display text-[26px] leading-8 text-ink">Dr. {name}</Text>
+            <Text className="font-display text-[26px] leading-8 text-ink">{t("Dr. {name}", { name })}</Text>
             <View className="flex-row items-center gap-1.5 mt-1">
               {Icon ? <Icon width={16} height={16} /> : null}
               <Text className="text-[15px] text-muted">{specialty}</Text>
@@ -82,18 +84,18 @@ export default function DoctorProfile({ navigation, route }) {
           className="flex-row items-center gap-2 self-start mt-4 px-3 h-9 rounded-[10px] bg-card active:opacity-70"
         >
           <AntDesign name="star" size={14} color={colors.star} />
-          <Text className="text-[15px] font-semibold text-ink tabular-nums">{rating ?? "New"}</Text>
-          <Text className="text-[15px] text-primary font-semibold">Read reviews</Text>
+          <Text className="text-[15px] font-semibold text-ink tabular-nums">{rating ?? t("New")}</Text>
+          <Text className="text-[15px] text-primary font-semibold">{t("Read reviews")}</Text>
         </Pressable>
 
-        <Text className="text-[15px] font-semibold text-ink mt-7 mb-2">About</Text>
+        <Text className="text-[15px] font-semibold text-ink mt-7 mb-2">{t("About")}</Text>
         <Text className={`text-base leading-[25px] ${doctor?.aboutText ? "text-ink" : "text-muted"}`}>
-          {doctor?.aboutText?.trim() || "This doctor hasn't written a bio yet."}
+          {doctor?.aboutText?.trim() || t("This doctor hasn't written a bio yet.")}
         </Text>
 
         {background.length > 0 && (
           <>
-            <Text className="text-[15px] font-semibold text-ink mt-7 mb-2">Background</Text>
+            <Text className="text-[15px] font-semibold text-ink mt-7 mb-2">{t("Background")}</Text>
             <View className="bg-card rounded-[20px] overflow-hidden">
               {background.map((row, i) => (
                 <Row key={row.icon} icon={row.icon} label={row.label} last={i === background.length - 1} />
@@ -102,7 +104,7 @@ export default function DoctorProfile({ navigation, route }) {
           </>
         )}
 
-        <Text className="text-[15px] font-semibold text-ink mt-7 mb-2">Consultation fees</Text>
+        <Text className="text-[15px] font-semibold text-ink mt-7 mb-2">{t("Consultation fees")}</Text>
         <View className="bg-card rounded-[20px] overflow-hidden">
           <Row icon="videocam-outline" label="Video consultation" value="Free" />
           <Row icon="chatbubble-outline" label="Chat consultation" value="Free" last />

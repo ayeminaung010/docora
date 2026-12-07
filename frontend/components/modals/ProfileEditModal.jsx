@@ -7,6 +7,7 @@ import FormField from "../Form/FormField";
 import BaseModal from "./BaseModal";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { colors } from "../../constant/theme";
+import { useI18n } from "../../i18n";
 
 const ProfileEditModal = ({
   visible,
@@ -21,9 +22,7 @@ const ProfileEditModal = ({
   setBirthOpen,
   userType
 }) => {
-  const formatDate = (date) => {
-    return date.toLocaleDateString();
-  };
+  const { t, formatDate } = useI18n();
 
   const [localFormData, setLocalFormData] = useState({
     name: "",
@@ -136,7 +135,7 @@ const ProfileEditModal = ({
           />
 
           <View className="mb-4 w-full">
-            <Text className="text-sm font-semibold text-ink mb-2">Date of birth</Text>
+            <Text className="text-sm font-semibold text-ink mb-2">{t("Date of birth")}</Text>
             <TouchableOpacity
               onPress={() => {
                 setGenderOpen(false);
@@ -145,7 +144,7 @@ const ProfileEditModal = ({
             >
               <View className="h-[52px] px-4 flex-row items-center justify-between bg-card border border-rule rounded-[14px]">
                 <Text className={`text-base ${birthDateSelected ? "text-ink" : "text-faint"}`}>
-                  {birthDateSelected ? formatDate(bd) : "mm/dd/yyyy"}
+                  {birthDateSelected ? formatDate(bd, "full") : t("Pick a date")}
                 </Text>
                 <Ionicons name="calendar-outline" size={18} color={colors.muted} />
               </View>
@@ -160,13 +159,13 @@ const ProfileEditModal = ({
             )}
             {!isValidAge && birthDateSelected && (
               <Text className="text-sm text-danger mt-1.5">
-                You need to be at least 15 to use Docora.
+                {t("You need to be at least 15 to use Docora.")}
               </Text>
             )}
           </View>
 
           <View className="w-full mb-2">
-            <Text className="text-sm font-semibold text-ink mb-2">Gender</Text>
+            <Text className="text-sm font-semibold text-ink mb-2">{t("Gender")}</Text>
             <Dropdown
               data={genderOptions}
               open={genderOpen}

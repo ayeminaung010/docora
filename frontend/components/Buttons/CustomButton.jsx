@@ -1,4 +1,5 @@
 import { Text, TouchableOpacity, View } from "react-native";
+import { useI18n } from "../../i18n";
 
 const boxByVariant = {
   primary: "bg-primary",
@@ -21,7 +22,9 @@ const CustomButton = ({
   variant = "primary",
   className = "",
   textClassName = "",
-}) => (
+}) => {
+  const { t } = useI18n();
+  return (
   <TouchableOpacity
     onPress={onPress}
     disabled={disabled}
@@ -33,10 +36,11 @@ const CustomButton = ({
     <View className="flex-row items-center gap-2">
       {icon}
       <Text className={`text-base font-semibold ${labelByVariant[variant]} ${textClassName}`}>
-        {title}
+        {t(title)}
       </Text>
     </View>
   </TouchableOpacity>
-);
+  );
+};
 
 export default CustomButton;

@@ -6,10 +6,10 @@ import {
   subMinutes,
   isAfter,
   parseISO,
-  formatDistanceToNow,
   differenceInSeconds,
   format,
 } from "date-fns";
+import { formatDate as formatLocalDate, t } from "../i18n";
 import { morningTimeSlots, afternoonTimeSlots, eveningTimeSlots, allTimeSlots } from "../constant/data/timeSlot";
 
 function formatDateTime(date) {
@@ -57,7 +57,8 @@ export const getUpcomingDays = (apiDateArr) => {
     const dayArr = {
       id: apiDateArr.indexOf(item),
       value: formatDate(date, "E"),
-      dateFormat: formatDate(date, "d MMMM yyyy"),
+      dateFormat: formatDate(date, "d MMMM yyyy"), // parsed back by getTimeSlotsForDate; display uses `date`
+      date: item,
       selected: false,
       disabled: false,
       available: true,
@@ -124,7 +125,7 @@ export function getTodayOrTommorow(date) {
   ) {
     return "Tomorrow";
   } else {
-    return formatDate(nextDate, "d MMMM");
+    return formatLocalDate(nextDate, "dayMonth");
   }
 }
 
@@ -185,12 +186,12 @@ export function notiSorting(noti) {
 }
 
 export function notiDateFormat(dateString) {
-  const date = parseISO(dateString);
-  const now = new Date();
-  if (differenceInSeconds(now, date) < 30) {
-    return "Just now";
-  }
-  return formatDistanceToNow(date, { addSuffix: true });
+  const seconds = differenceInSeconds(new Date(), parseISO(dateString));
+  if (seconds < 60) return t("Just now");
+  if (seconds < 3600) return t("{n} min ago", { n: Math.floor(seconds / 60) });
+  if (seconds < 86400) return t("{n} hr ago", { n: Math.floor(seconds / 3600) });
+  if (seconds < 172800) return t("Yesterday");
+  return formatLocalDate(dateString, "dayMonth");
 }
 
 // full time slots
@@ -301,4 +302,9 @@ export const findSlotByApiId = (processedSlots, apiId) => {
     }
   }
   return null;
+};
+// "1:30 PM" + 15 -> "1:30 – 1:45 PM" (keeps both meridiems when the range crosses noon or midnight)
+export const formatTimeRange = (start, minutes = 15) => {
+  const end = addMinutesToTimeString(start, minutes);
+  return start.slice(-2) === end.slice(-2) ? `${start.slice(0, -3)} – ${end}` : `${start} – ${end}`;
 };

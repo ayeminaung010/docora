@@ -6,8 +6,10 @@ import PopularDoctorsCard, { DoctorListSkeleton } from "../../components/Card/Po
 import SearchField from "../../components/Form/SearchField";
 import EmptyState from "../../components/UI/EmptyState";
 import { BackButton } from "../../components/UI/Header";
+import { useI18n } from "../../i18n";
 
 export default function SearchDoctor({ navigation, route }) {
+  const { t } = useI18n();
   const initialQuery = route?.params?.initialQuery ?? "";
   const initialResults = route?.params?.results ?? [];
 
@@ -32,8 +34,7 @@ export default function SearchDoctor({ navigation, route }) {
       item.doctorName ||
       item.userId?.name ||
       item.userId?.fullName ||
-      item.userId?.doctorName ||
-      "Unknown";
+      item.userId?.doctorName || t("Unknown");
 
     const profileUrl =
       item.profileUrl ||
@@ -78,8 +79,8 @@ export default function SearchDoctor({ navigation, route }) {
         setDoctors(normalized);
       },
       onError: (error) => {
-        const message = error?.response?.data?.message || error?.message || "Search failed";
-        Alert.alert("Unable to search", message);
+        const message = error?.response?.data?.message || error?.message || t("Search failed");
+        Alert.alert(t("Unable to search"), message);
       },
     });
   };
@@ -143,7 +144,7 @@ export default function SearchDoctor({ navigation, route }) {
         ) : term ? (
           <EmptyState
             icon="search-outline"
-            title={`No doctors named "${term}"`}
+            title={t('No doctors named "{term}"', { term })}
             body="Check the spelling, or browse by specialty from the home screen."
           />
         ) : (

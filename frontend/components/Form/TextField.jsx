@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { colors } from "../../constant/theme";
+import { useI18n } from "../../i18n";
 
 // Labelled input used across auth, forms and edit sheets.
 // `secure` adds a show/hide toggle; `error` replaces `hint` and turns the border red.
@@ -16,16 +17,18 @@ export default function TextField({
   onBlur,
   ...inputProps
 }) {
+  const { t } = useI18n();
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
   const border = error ? "border-danger" : focused ? "border-primary" : "border-rule";
 
   return (
     <View className={`w-full mb-4 ${className}`}>
-      {label ? <Text className="text-sm font-semibold text-ink mb-2">{label}</Text> : null}
+      {label ? <Text className="text-sm font-semibold text-ink mb-2">{t(label)}</Text> : null}
       <View className={`flex-row items-start bg-card rounded-[14px] border ${border}`}>
         <TextInput
           {...inputProps}
+          placeholder={t(inputProps.placeholder)}
           multiline={multiline}
           secureTextEntry={secure && hidden}
           placeholderTextColor={colors.faint}
@@ -45,7 +48,7 @@ export default function TextField({
             onPress={() => setHidden((h) => !h)}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={hidden ? "Show password" : "Hide password"}
+            accessibilityLabel={t(hidden ? "Show password" : "Hide password")}
             className="h-[52px] px-4 justify-center"
           >
             <Ionicons name={hidden ? "eye-outline" : "eye-off-outline"} size={20} color={colors.muted} />
@@ -53,9 +56,9 @@ export default function TextField({
         )}
       </View>
       {error ? (
-        <Text className="text-sm text-danger mt-1.5">{error}</Text>
+        <Text className="text-sm text-danger mt-1.5">{t(error)}</Text>
       ) : hint ? (
-        <Text className="text-sm text-muted mt-1.5">{hint}</Text>
+        <Text className="text-sm text-muted mt-1.5">{t(hint)}</Text>
       ) : null}
     </View>
   );

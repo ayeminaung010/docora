@@ -1,7 +1,7 @@
 export const gender = [
   { label: "Male", value: "Male" },
   { label: "Female", value: "Female" },
-  { label: "Rather not to say", value: "RatherNotToSay" },
+  { label: "Prefer not to say", value: "RatherNotToSay" },
 ];
 export const bloodType = [
   { label: "O", value: "O" },
@@ -12,7 +12,7 @@ export const bloodType = [
 export const allergy = [
   { label: "Penicillin", value: "Penicillin" },
   { label: "Aspirin", value: "Aspirin" },
-  { label: "SulfaDrugs", value: "SulfaDrugs" },
+  { label: "Sulfa drugs", value: "SulfaDrugs" },
   { label: "NSAIDs", value: "NSAIDs" },
   { label: "Latex", value: "Latex" },
   { label: "Peanuts", value: "Peanuts" },
@@ -20,15 +20,15 @@ export const allergy = [
   { label: "Eggs", value: "Eggs" },
   { label: "Dairy", value: "Dairy" },
   { label: "Iodine", value: "Iodine" },
-  { label: "InsectStings", value: "InsectStings" },
+  { label: "Insect stings", value: "InsectStings" },
 ];
 export const chronical = [
   { label: "Asthma", value: "Asthma" },
-  { label: "Diabetes ", value: "Diabetes" },
+  { label: "Diabetes", value: "Diabetes" },
   { label: "Hypertension", value: "Hypertension" },
   { label: "Cancer", value: "Cancer" },
   { label: "Arthritis", value: "Arthritis" },
-  { label: "Alzheimers", value: "Alzheimers" },
-  { label: "Heart Disease", value: "Heart Disease" },
-  { label: "Liver Disease", value: "Liver Disease" },
+  { label: "Alzheimer's", value: "Alzheimers" },
+  { label: "Heart disease", value: "Heart Disease" },
+  { label: "Liver disease", value: "Liver Disease" },
 ];

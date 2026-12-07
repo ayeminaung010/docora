@@ -8,9 +8,11 @@ import EmptyState from "../../components/UI/EmptyState";
 import TimeSelection from "../../components/UI/TimeSelection";
 import { allTimeSlots } from "../../constant/data/timeSlot";
 import { colors } from "../../constant/theme";
-import { addMinutesToTimeString, convertApiTimeToDisplayTime, getTimeSlotsForDate, getUpcomingDays } from "../../utils/helper";
+import { convertApiTimeToDisplayTime, formatTimeRange, getTimeSlotsForDate, getUpcomingDays } from "../../utils/helper";
+import { useI18n } from "../../i18n";
 
 export default function TimeSlotSelector({ route }) {
+  const { t, formatDate } = useI18n();
   const insets = useSafeAreaInsets();
   const [selectedTime, setSelectedTime] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
@@ -95,24 +97,23 @@ export default function TimeSlotSelector({ route }) {
         >
           {upComingDays.map((day) => {
             if (day?.disabled) return null;
-            const [dayNum, month] = (day?.dateFormat || "").split(" ");
             const selected = selectedDate?.id === day?.id;
             return (
               <Pressable
                 key={day?.id}
                 onPress={() => handleDateChange(day)}
                 accessibilityRole="button"
-                accessibilityLabel={`${day?.value} ${day?.dateFormat}`}
+                accessibilityLabel={formatDate(day?.date, "long")}
                 accessibilityState={{ selected }}
                 className={`w-[60px] py-3 rounded-[16px] items-center border ${
                   selected ? "bg-primary border-primary" : "bg-card border-rule"
                 }`}
               >
-                <Text className={`text-[13px] ${selected ? "text-white/80" : "text-muted"}`}>{day?.value}</Text>
+                <Text className={`text-[13px] ${selected ? "text-white/80" : "text-muted"}`}>{formatDate(day?.date, "{wd}")}</Text>
                 <Text className={`font-display text-[24px] leading-[30px] tabular-nums ${selected ? "text-white" : "text-ink"}`}>
-                  {dayNum}
+                  {new Date(day?.date).getDate()}
                 </Text>
-                <Text className={`text-[13px] ${selected ? "text-white/80" : "text-muted"}`}>{month?.slice(0, 3)}</Text>
+                <Text className={`text-[13px] ${selected ? "text-white/80" : "text-muted"}`}>{formatDate(day?.date, "{mon}")}</Text>
               </Pressable>
             );
           })}
@@ -145,10 +146,10 @@ export default function TimeSlotSelector({ route }) {
       >
         <View className="flex-1">
           <Text className="text-sm text-muted">
-            {selectedDate ? `${selectedDate.value}, ${selectedDate.dateFormat}` : "Pick a day"}
+            {selectedDate ? formatDate(selectedDate.date, "long") : t("Pick a day")}
           </Text>
           <Text className={`text-[17px] font-semibold tabular-nums mt-0.5 ${startLabel ? "text-ink" : "text-faint"}`}>
-            {startLabel ? `${startLabel} – ${addMinutesToTimeString(startLabel, 15)}` : "No time picked"}
+            {startLabel ? formatTimeRange(startLabel) : t("No time picked")}
           </Text>
         </View>
         <CustomButton title="Continue" width="w-[140px]" onPress={confirmHandler} disabled={!isValid} />

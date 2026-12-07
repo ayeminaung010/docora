@@ -2,4 +2,5 @@ declare module '@env' {
   export const SUPABASE_PROJECT_URL: string;
   export const SUPABASE_ANON_KEY: string;
   export const SUPABASE_BUCKET_NAME: string;
+  export const USE_MOCK_API: string | undefined;
 }

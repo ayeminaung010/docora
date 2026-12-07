@@ -7,6 +7,7 @@ import { consultationChannels } from "../../constant/data/timeSlot";
 import { colors } from "../../constant/theme";
 import CustomButton from "../Buttons/CustomButton";
 import BaseModal from "./BaseModal";
+import { useI18n } from "../../i18n";
 
 export const renderChannelIcon = (iconName, iconLibrary, iconColor, size = 22) => {
   switch (iconLibrary) {
@@ -29,6 +30,7 @@ export default function ModalChannel({
   doctorProfile,
 }) {
   const navigation = useNavigation();
+  const { t } = useI18n();
 
   const handleConfirmConsultation = () => {
     if (!selectedChannel) return;
@@ -71,8 +73,8 @@ export default function ModalChannel({
               <View className={`w-10 h-10 rounded-xl items-center justify-center ${selected ? "bg-card" : "bg-background"}`}>
                 {renderChannelIcon(channel.iconName, channel.iconLibrary, colors.primary)}
               </View>
-              <Text className="flex-1 text-base font-semibold text-ink">{channel.title.trim()}</Text>
-              <Text className="text-sm text-muted">{channel.cost}</Text>
+              <Text className="flex-1 text-base font-semibold text-ink">{t(channel.title.trim())}</Text>
+              <Text className="text-sm text-muted">{t(channel.cost)}</Text>
               <View
                 className={`w-5 h-5 rounded-full border-2 items-center justify-center ${
                   selected ? "border-primary" : "border-rule"

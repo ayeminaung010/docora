@@ -3,8 +3,10 @@ import { Alert, ScrollView, Text } from "react-native";
 import { useForgotPassword } from "../../api/hooks/useAuthenticate";
 import CustomButton from "../../components/Buttons/CustomButton";
 import TextField from "../../components/Form/TextField";
+import { useI18n } from "../../i18n";
 
 const ForgotPasswordScreen = ({ navigation }) => {
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const forgotPasswordMutation = useForgotPassword();
 
@@ -13,9 +15,8 @@ const ForgotPasswordScreen = ({ navigation }) => {
       await forgotPasswordMutation.mutateAsync(email);
       navigation.navigate("PasswordOTP", { email: email });
     } catch (error) {
-      Alert.alert(
-        "Couldn't send the code",
-        error.response?.data?.message || error.message || "Check the email address and try again."
+      Alert.alert(t("Couldn't send the code"),
+        error.response?.data?.message || error.message || t("Check the email address and try again.")
       );
     }
   };
@@ -27,7 +28,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
       keyboardShouldPersistTaps="handled"
     >
       <Text className="text-base leading-6 text-muted mb-6">
-        Enter the email on your account. We'll send a code so you can set a new password.
+        {t("Enter the email on your account. We'll send a code so you can set a new password.")}
       </Text>
       <TextField
         label="Email"

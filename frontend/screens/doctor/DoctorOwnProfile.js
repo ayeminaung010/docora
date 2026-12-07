@@ -20,21 +20,23 @@ import {
 import { gender } from "./../../constant/data/patientDetails";
 import { getFileURL, uploadFile } from "../../utils/fileUpload";
 import { colors } from "../../constant/theme";
+import { t, useI18n } from "../../i18n";
 
 const getContactInfoConfig = (c) => [
-  { id: "email", title: "Email", icon: { name: "mail-outline", library: "Ionicons" }, value: c.email || "Not added" },
-  { id: "phone", title: "Phone", icon: { name: "call-outline", library: "Ionicons" }, value: c.phone || "Not added" },
-  { id: "address", title: "Address", icon: { name: "home-outline", library: "Ionicons" }, value: c.address || "Not added" },
+  { id: "email", title: "Email", icon: { name: "mail-outline", library: "Ionicons" }, value: c.email || t("Not added") },
+  { id: "phone", title: "Phone", icon: { name: "call-outline", library: "Ionicons" }, value: c.phone || t("Not added") },
+  { id: "address", title: "Address", icon: { name: "home-outline", library: "Ionicons" }, value: c.address || t("Not added") },
 ];
 
 const getProfessionalInfoConfig = (p) => [
-  { id: "exp", title: "Experience", icon: { name: "time-outline", library: "Ionicons" }, value: p.experience ? `${p.experience} years` : "Not added" },
-  { id: "special", title: "Specialty", icon: { name: "medkit-outline", library: "Ionicons" }, value: p.specialty || "Not added" },
-  { id: "work", title: "Works at", icon: { name: "business-outline", library: "Ionicons" }, value: p.workPlace || "Not added" },
-  { id: "graduate", title: "Studied at", icon: { name: "school-outline", library: "Ionicons" }, value: p.graduated || "Not added" },
+  { id: "exp", title: "Experience", icon: { name: "time-outline", library: "Ionicons" }, value: p.experience ? t("{range} years", { range: p.experience }) : "Not added" },
+  { id: "special", title: "Specialty", icon: { name: "medkit-outline", library: "Ionicons" }, value: p.specialty || t("Not added") },
+  { id: "work", title: "Works at", icon: { name: "business-outline", library: "Ionicons" }, value: p.workPlace || t("Not added") },
+  { id: "graduate", title: "Studied at", icon: { name: "school-outline", library: "Ionicons" }, value: p.graduated || t("Not added") },
 ];
 
 export default function DoctorOwnProfile({ navigation, session }) {
+  const { t } = useI18n();
   const [profilePhoto, setProfilePhoto] = useState(null);
   const [isUploading, setIsUploading] = useState(false); // file upload loading
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -176,7 +178,7 @@ export default function DoctorOwnProfile({ navigation, session }) {
     updateProfile(updatePayload, {
       onSuccess: (data) => {
         setProfileModalVisible(false);
-        Alert.alert("Success", "Profile updated successfully!");
+        Alert.alert(t("Profile updated"));
 
         if (data?.data) {
           const doctorData = data.data;
@@ -195,7 +197,7 @@ export default function DoctorOwnProfile({ navigation, session }) {
       },
       onError: (error) => {
         console.error("Doctor profile update error:", error);
-        Alert.alert("Error", "Failed to update profile. Please try again.");
+        Alert.alert(t("Couldn't save your profile"), t("Try again."));
       },
     });
   };
@@ -220,7 +222,7 @@ export default function DoctorOwnProfile({ navigation, session }) {
     updateProfile(updatePayload, {
       onSuccess: (data) => {
         setContactModalVisible(false);
-        Alert.alert("Success", "Contact information updated successfully!");
+        Alert.alert(t("Contact details updated"));
 
         if (data?.data) {
           const doctorData = data.data;
@@ -234,9 +236,8 @@ export default function DoctorOwnProfile({ navigation, session }) {
       },
       onError: (error) => {
         console.error("Doctor contact update error:", error);
-        Alert.alert(
-          "Error",
-          "Failed to update contact information. Please try again."
+        Alert.alert(t("Couldn't save your contact details"),
+          t("Try again.")
         );
       },
     });
@@ -264,9 +265,7 @@ export default function DoctorOwnProfile({ navigation, session }) {
     updateProfile(updatePayload, {
       onSuccess: (data) => {
         setProfessionalModalVisible(false);
-        Alert.alert(
-          "Success",
-          "Professional information updated successfully!"
+        Alert.alert(t("Professional details updated")
         );
 
         if (data?.data) {
@@ -287,9 +286,8 @@ export default function DoctorOwnProfile({ navigation, session }) {
       },
       onError: (error) => {
         console.error("Doctor professional update error:", error);
-        Alert.alert(
-          "Error",
-          "Failed to update professional information. Please try again."
+        Alert.alert(t("Couldn't save your professional details"),
+          t("Try again.")
         );
       },
     });
@@ -354,13 +352,13 @@ export default function DoctorOwnProfile({ navigation, session }) {
 
         await updateProfileAsync(updatePayload);
 
-        Alert.alert("Success", "Profile picture updated successfully!");
+        Alert.alert(t("Photo updated"));
       } else {
         throw new Error("Invalid URL format received");
       }
     } catch (error) {
       console.error("Upload profile error:", error);
-      Alert.alert("Error", `Failed to upload image: ${error.message}`);
+      Alert.alert(t("Couldn't upload the photo"), error.message);
     } finally {
       setIsUploading(false);
       setUploadProgress(0);
@@ -373,9 +371,8 @@ export default function DoctorOwnProfile({ navigation, session }) {
       const { status } =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert(
-          "Permission Required",
-          "Sorry, we need camera roll permissions to select a profile photo."
+        Alert.alert(t("Allow photo access"),
+          t("Docora needs your photos to set a profile picture.")
         );
         return;
       }
@@ -393,9 +390,8 @@ export default function DoctorOwnProfile({ navigation, session }) {
 
         // Check file size
         if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024) {
-          Alert.alert(
-            "File Too Large",
-            "Please select an image smaller than 5MB."
+          Alert.alert(t("Photo too large"),
+            t("Choose an image under 5 MB.")
           );
           return;
         }
@@ -403,8 +399,8 @@ export default function DoctorOwnProfile({ navigation, session }) {
         // Prepare asset object for upload
         const fileAsset = {
           uri: asset.uri,
-          name: asset.fileName || "profile_photo.jpg",
-          type: asset.mimeType || "image/jpeg",
+          name: asset.fileName || t("profile_photo.jpg"),
+          type: asset.mimeType || t("image/jpeg"),
           size: asset.fileSize,
         };
 
@@ -413,7 +409,7 @@ export default function DoctorOwnProfile({ navigation, session }) {
       }
     } catch (error) {
       console.error("Pick image error:", error);
-      Alert.alert("Error", "Failed to pick image. Please try again.");
+      Alert.alert(t("Couldn't open your photos"), t("Try again."));
     }
   };
 
@@ -421,9 +417,8 @@ export default function DoctorOwnProfile({ navigation, session }) {
     try {
       const { status } = await ImagePicker.requestCameraPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert(
-          "Permission Required",
-          "Sorry, we need camera permissions to take a photo."
+        Alert.alert(t("Allow camera access"),
+          t("Docora needs the camera to take a profile photo.")
         );
         return;
       }
@@ -440,9 +435,8 @@ export default function DoctorOwnProfile({ navigation, session }) {
 
         // Check file size
         if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024) {
-          Alert.alert(
-            "File Too Large",
-            "Please take a photo with smaller file size."
+          Alert.alert(t("Photo too large"),
+            t("That photo is over 5 MB. Try again.")
           );
           return;
         }
@@ -450,8 +444,8 @@ export default function DoctorOwnProfile({ navigation, session }) {
         // Prepare asset object for upload
         const fileAsset = {
           uri: asset.uri,
-          name: asset.fileName || "profile_photo.jpg",
-          type: asset.mimeType || "image/jpeg",
+          name: asset.fileName || t("profile_photo.jpg"),
+          type: asset.mimeType || t("image/jpeg"),
           size: asset.fileSize,
         };
 
@@ -460,15 +454,15 @@ export default function DoctorOwnProfile({ navigation, session }) {
       }
     } catch (error) {
       console.error("Camera pick error:", error);
-      Alert.alert("Error", "Failed to take photo. Please try again.");
+      Alert.alert(t("Couldn't take the photo"), t("Try again."));
     }
   };
 
   const showImageOptions = () => {
-    Alert.alert("Profile photo", undefined, [
-      { text: "Take photo", onPress: pickImageFromCamera },
-      { text: "Choose from library", onPress: pickImage },
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("Profile photo"), undefined, [
+      { text: t("Take photo"), onPress: pickImageFromCamera },
+      { text: t("Choose from library"), onPress: pickImage },
+      { text: t("Cancel"), style: "cancel" },
     ]);
   };
 
@@ -485,12 +479,12 @@ export default function DoctorOwnProfile({ navigation, session }) {
   if (isError) {
     return (
       <View className="flex-1 bg-background justify-center">
-        <EmptyState tone="danger" icon="cloud-offline-outline" title="Couldn't load your profile" body={error?.message || "Check your connection and try again."} />
+        <EmptyState tone="danger" icon="cloud-offline-outline" title="Couldn't load your profile" body={error?.message || t("Check your connection and try again.")} />
       </View>
     );
   }
 
-  const meta = [professionalData.specialty, profileData.age ? `${profileData.age} years` : null].filter(Boolean).join(", ");
+  const meta = [t(professionalData.specialty), profileData.age ? t("{age} years", { age: profileData.age }) : null].filter(Boolean).join(", ");
 
   return (
     <View className="flex-1 bg-background">
@@ -500,11 +494,11 @@ export default function DoctorOwnProfile({ navigation, session }) {
         showsVerticalScrollIndicator={false}
       >
         <Text accessibilityRole="header" className="font-display text-[30px] leading-9 text-ink">
-          Profile
+          {t("Profile")}
         </Text>
 
         <ProfileHeader
-          name={`Dr. ${profileData.name || ""}`.trim()}
+          name={t("Dr. {name}", { name: profileData.name || "" }).trim()}
           meta={meta}
           photoUri={profilePhoto?.uri}
           uploading={isUploading}

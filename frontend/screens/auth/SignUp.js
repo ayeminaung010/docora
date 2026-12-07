@@ -6,8 +6,10 @@ import CustomButton from "../../components/Buttons/CustomButton";
 import FormError from "../../components/Form/FormError";
 import TextField from "../../components/Form/TextField";
 import { colors } from "../../constant/theme";
+import { useI18n } from "../../i18n";
 
 export default function SignUpScreen({ navigation }) {
+  const { t } = useI18n();
   const [fullName, setFullName] = React.useState("aye aye");
   const [email, setEmail] = React.useState("ayeminaung.mf@gmail.com");
   const [password, setPassword] = React.useState("password123");
@@ -31,8 +33,7 @@ export default function SignUpScreen({ navigation }) {
       setErrorMessage(
         error.response?.data?.message ||
           error.response?.data?.error ||
-          error.message ||
-          "Couldn't create your account. Try again."
+          error.message || t("Couldn't create your account. Try again.")
       );
     }
   };
@@ -44,7 +45,7 @@ export default function SignUpScreen({ navigation }) {
       keyboardShouldPersistTaps="handled"
     >
       <Text className="text-base leading-6 text-muted mb-6">
-        It takes a minute. We'll email you a code to confirm it's you.
+        {t("It takes a minute. We'll email you a code to confirm it's you.")}
       </Text>
 
       <FormError message={errorMessage} />
@@ -90,7 +91,7 @@ export default function SignUpScreen({ navigation }) {
           style={{ borderRadius: 5, width: 20, height: 20, marginTop: 1 }}
         />
         <Text className="flex-1 text-[15px] leading-[21px] text-ink">
-          I agree to the Terms of Service and Privacy Policy
+          {t("I agree to the Terms of Service and Privacy Policy")}
         </Text>
       </Pressable>
 
@@ -101,9 +102,9 @@ export default function SignUpScreen({ navigation }) {
       />
 
       <View className="flex-row justify-center mt-5">
-        <Text className="text-[15px] text-muted">Already have an account? </Text>
+        <Text className="text-[15px] text-muted">{t("Already have an account?")} </Text>
         <Pressable onPress={() => navigation.navigate("Login")} hitSlop={8} accessibilityRole="link">
-          <Text className="text-[15px] font-semibold text-primary">Log in</Text>
+          <Text className="text-[15px] font-semibold text-primary">{t("Log in")}</Text>
         </Pressable>
       </View>
     </ScrollView>

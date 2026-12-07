@@ -1,14 +1,17 @@
 import Checkbox from "expo-checkbox";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { isMockApi } from "../../api/axiosInstance";
 import { useLogInUser } from "../../api/hooks/useAuthenticate";
 import CustomButton from "../../components/Buttons/CustomButton";
 import FormError from "../../components/Form/FormError";
 import TextField from "../../components/Form/TextField";
 import { useAuth } from "../../components/Providers/AuthProvider";
 import { colors } from "../../constant/theme";
+import { useI18n } from "../../i18n";
 
 const LoginScreen = ({ navigation }) => {
+  const { t } = useI18n();
   const [email, setEmail] = useState("ayeminaung.mf@gmail.com");
   const [password, setPassword] = useState("password123");
   const [isChecked, setChecked] = useState(false);
@@ -36,8 +39,7 @@ const LoginScreen = ({ navigation }) => {
       setErrorMessage(
         error.response?.data?.message ||
           error.response?.data?.error ||
-          error.message ||
-          "Couldn't log in. Check your email and password and try again."
+          error.message || t("Couldn't log in. Check your email and password and try again.")
       );
     }
   };
@@ -48,7 +50,16 @@ const LoginScreen = ({ navigation }) => {
       contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}
       keyboardShouldPersistTaps="handled"
     >
-      <Text className="text-base leading-6 text-muted mb-6">Welcome back. Use the email you signed up with.</Text>
+      <Text className="text-base leading-6 text-muted mb-6">{t("Welcome back. Use the email you signed up with.")}</Text>
+
+      {isMockApi && (
+        <View className="px-4 py-3 mb-5 rounded-[14px] bg-warn-wash">
+          <Text className="text-[15px] font-semibold text-warn">{t("Sample data is on")}</Text>
+          <Text className="text-sm leading-5 text-warn mt-0.5">
+            {t("Any password works. An email with \"doctor\" opens the doctor app, \"new\" starts sign-up questions, anything else is a patient.")}
+          </Text>
+        </View>
+      )}
 
       <FormError message={errorMessage} />
 
@@ -85,10 +96,10 @@ const LoginScreen = ({ navigation }) => {
             color={isChecked ? colors.primary : colors.faint}
             style={{ borderRadius: 5, width: 20, height: 20 }}
           />
-          <Text className="text-[15px] text-ink">Remember me</Text>
+          <Text className="text-[15px] text-ink">{t("Remember me")}</Text>
         </Pressable>
         <Pressable onPress={() => navigation.navigate("ForgotPassword")} hitSlop={8} accessibilityRole="link">
-          <Text className="text-[15px] font-semibold text-primary">Forgot password?</Text>
+          <Text className="text-[15px] font-semibold text-primary">{t("Forgot password?")}</Text>
         </Pressable>
       </View>
 
@@ -99,9 +110,9 @@ const LoginScreen = ({ navigation }) => {
       />
 
       <View className="flex-row justify-center mt-5">
-        <Text className="text-[15px] text-muted">New to Docora? </Text>
+        <Text className="text-[15px] text-muted">{t("New to Docora?")} </Text>
         <Pressable onPress={() => navigation.navigate("SignUp")} hitSlop={8} accessibilityRole="link">
-          <Text className="text-[15px] font-semibold text-primary">Create an account</Text>
+          <Text className="text-[15px] font-semibold text-primary">{t("Create an account")}</Text>
         </Pressable>
       </View>
     </ScrollView>

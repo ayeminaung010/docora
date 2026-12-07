@@ -7,19 +7,21 @@ import TextField from "../../components/Form/TextField";
 import Chip from "../../components/UI/Chip";
 import RatingStar from "../../components/UI/RatingStar";
 import { Cardiologist } from "../../constant/data/doctorDetails";
+import { useI18n } from "../../i18n";
 
 const wentWell = ["Good listener", "Explained clearly", "On time", "Helpful advice"];
 const couldImprove = ["Felt rushed", "Unclear instructions", "Started late"];
 const ratingWords = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
 
 export default function RateDoctor() {
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const [rating, setRating] = useState(0);
   const [selectedTags, setSelectedTags] = useState([]);
   const [publicReview, setPublicReview] = useState("");
 
   const toggleTag = (tag) =>
-    setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]));
+    setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((x) => x !== tag) : [...prev, tag]));
 
   const ratingHandler = () => {
     console.log("rating", { rating, publicReview, selectedTags });
@@ -41,36 +43,36 @@ export default function RateDoctor() {
         <View className="flex-row items-center gap-3.5">
           <Avatar source={require("../../assets/profile/profile_m.png")} size={56} radius={16} />
           <View>
-            <Text className="text-[17px] font-semibold text-ink">Dr. Ethan Carter</Text>
+            <Text className="text-[17px] font-semibold text-ink">{t("Dr. Ethan Carter")}</Text>
             <View className="flex-row items-center gap-1.5 mt-0.5">
               <Cardiologist width={14} height={14} />
-              <Text className="text-sm text-muted">Cardiologist</Text>
+              <Text className="text-sm text-muted">{t("Cardiologist")}</Text>
             </View>
           </View>
         </View>
 
         <Text accessibilityRole="header" className="font-display text-[26px] leading-8 text-ink mt-7">
-          How did it go?
+          {t("How did it go?")}
         </Text>
         <Text className="text-[15px] leading-[22px] text-muted mt-1.5">
-          Your rating helps Dr. Carter and helps other patients choose.
+          {t("Your rating helps Dr. Carter and helps other patients choose.")}
         </Text>
 
         <View className="bg-card rounded-[20px] items-center py-6 mt-5">
           <RatingStar rating={rating} setRating={setRating} size={38} />
           <Text className={`text-[15px] font-semibold mt-3 ${rating ? "text-ink" : "text-faint"}`}>
-            {rating ? ratingWords[rating] : "Tap a star"}
+            {t(rating ? ratingWords[rating] : "Tap a star")}
           </Text>
         </View>
 
-        <Text className="text-sm font-semibold text-ink mt-7 mb-2.5">What went well?</Text>
+        <Text className="text-sm font-semibold text-ink mt-7 mb-2.5">{t("What went well?")}</Text>
         <View className="flex-row flex-wrap gap-2">
           {wentWell.map((tag) => (
             <Chip key={tag} label={tag} selected={selectedTags.includes(tag)} onPress={() => toggleTag(tag)} />
           ))}
         </View>
 
-        <Text className="text-sm font-semibold text-ink mt-6 mb-2.5">What could be better?</Text>
+        <Text className="text-sm font-semibold text-ink mt-6 mb-2.5">{t("What could be better?")}</Text>
         <View className="flex-row flex-wrap gap-2">
           {couldImprove.map((tag) => (
             <Chip key={tag} label={tag} selected={selectedTags.includes(tag)} onPress={() => toggleTag(tag)} />
