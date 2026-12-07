@@ -1,18 +1,21 @@
-import { Pressable, View } from "react-native";
 import AntDesign from "@expo/vector-icons/AntDesign";
-import { useState } from "react";
+import { Pressable, View } from "react-native";
+import { colors } from "../../constant/theme";
 
-export default function RatingStar({ rating, setRating }) {
-  const [maxRating, setMaxRating] = useState(5);
+const MAX_RATING = 5;
+
+export default function RatingStar({ rating, setRating, size = 34 }) {
   return (
-    <View className="flex-row items-center gap-2 mt-2">
-      {Array.from({ length: maxRating }, (_, index) => (
-        <Pressable key={index} onPress={() => setRating(index + 1)}>
-          <AntDesign
-            name="star"
-            size={22}
-            color={rating >= index + 1 ? "#FFC107" : "#ccc"}
-          />
+    <View className="flex-row items-center gap-2" accessibilityRole="adjustable" accessibilityValue={{ min: 1, max: MAX_RATING, now: rating }}>
+      {Array.from({ length: MAX_RATING }, (_, index) => (
+        <Pressable
+          key={index}
+          onPress={() => setRating(index + 1)}
+          hitSlop={4}
+          accessibilityRole="button"
+          accessibilityLabel={`${index + 1} star${index ? "s" : ""}`}
+        >
+          <AntDesign name="star" size={size} color={rating >= index + 1 ? colors.star : colors.rule} />
         </Pressable>
       ))}
     </View>

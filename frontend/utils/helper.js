@@ -122,7 +122,7 @@ export function getTodayOrTommorow(date) {
     today.getMonth() === nextDate.getMonth() &&
     today.getFullYear() === nextDate.getFullYear()
   ) {
-    return "Tommorow";
+    return "Tomorrow";
   } else {
     return formatDate(nextDate, "d MMMM");
   }

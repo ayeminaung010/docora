@@ -1,109 +1,114 @@
-import { View, Text, TouchableOpacity } from "react-native";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import AntDesign from "@expo/vector-icons/AntDesign";
-import { Ionicons } from "@expo/vector-icons";
+import {
+  FontAwesome5,
+  FontAwesome6,
+  Ionicons,
+  MaterialCommunityIcons,
+  MaterialIcons,
+} from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
+import { Pressable, Text, View } from "react-native";
+import Avatar from "../UI/Avatar";
+import { colors } from "../../constant/theme";
 
-export const ProfileEditCard = ({
-  title,
-  children,
-  onEdit,
-  backgroundColor = "bg-secondary",
-}) => {
-  return (
-    <View className="mt-4 bg-white rounded-lg" style={{ elevation: 1 }}>
-      <View
-        className={`p-3 w-full flex-row justify-between rounded-t-lg ${backgroundColor}`}
-      >
-        <Text className="text-xl font-semibold">{title}</Text>
-        <TouchableOpacity onPress={onEdit}>
-          <MaterialIcons name="edit" size={28} color="black" />
-        </TouchableOpacity>
+const iconLibraries = { MaterialCommunityIcons, FontAwesome5, FontAwesome6, MaterialIcons, Ionicons };
+
+// A titled, grouped panel (iOS inset-grouped style) with an optional Edit action.
+export const ProfileEditCard = ({ title, children, onEdit }) => (
+  <View className="w-full mt-6">
+    <View className="flex-row items-center justify-between mb-2 px-1">
+      <Text accessibilityRole="header" className="text-[15px] font-semibold text-ink">
+        {title}
+      </Text>
+      {onEdit && (
+        <Pressable onPress={onEdit} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Edit ${title}`}>
+          <Text className="text-[15px] font-semibold text-primary">Edit</Text>
+        </Pressable>
+      )}
+    </View>
+    <View className="bg-card rounded-[20px] overflow-hidden">{children}</View>
+  </View>
+);
+
+// Photo, name and Edit link at the top of the own-profile screens.
+export const ProfileHeader = ({ name, meta, photoUri, uploading, progress, onPhotoPress, onEdit }) => (
+  <View className="flex-row items-center gap-4 mt-5">
+    <Pressable onPress={onPhotoPress} disabled={uploading} accessibilityRole="button" accessibilityLabel="Change profile photo">
+      <Avatar source={photoUri ? { uri: photoUri } : require("../../assets/profile/profile_m.png")} size={76} radius={22} />
+      {uploading && (
+        <View className="absolute inset-0 rounded-[22px] bg-ink/50 items-center justify-center">
+          <Text className="text-white text-sm font-semibold tabular-nums">{progress}%</Text>
+        </View>
+      )}
+      <View className="absolute -right-1 -bottom-1 w-7 h-7 rounded-full bg-card border border-rule items-center justify-center">
+        <Ionicons name="camera" size={14} color={colors.ink} />
       </View>
-      {children}
+    </Pressable>
+    <View className="flex-1">
+      <Text className="text-[20px] font-semibold text-ink">{name}</Text>
+      {meta ? <Text className="text-[15px] text-muted mt-0.5">{meta}</Text> : null}
+    </View>
+    <Pressable onPress={onEdit} hitSlop={8} accessibilityRole="button" accessibilityLabel="Edit profile">
+      <Text className="text-[15px] font-semibold text-primary">Edit</Text>
+    </Pressable>
+  </View>
+);
+
+export const InfoRow = ({ item, last }) => {
+  const Icon = iconLibraries[item.icon.library] || Ionicons;
+  return (
+    <View className="flex-row items-center gap-3.5 pl-4">
+      <View className="w-9 h-9 rounded-xl bg-background items-center justify-center">
+        <Icon name={item.icon.name} size={17} color={colors.muted} />
+      </View>
+      <View className={`flex-1 py-3.5 pr-4 ${last ? "" : "border-b border-rule"}`}>
+        <Text className="text-[13px] text-muted">{item.title}</Text>
+        <Text className="text-base text-ink mt-0.5">{item.value}</Text>
+      </View>
     </View>
   );
 };
 
+export const InfoSection = ({ title, config, onEdit }) => (
+  <ProfileEditCard title={title} onEdit={onEdit}>
+    {config.map((item, i) => (
+      <InfoRow key={item.id} item={item} last={i === config.length - 1} />
+    ))}
+  </ProfileEditCard>
+);
+
 const settingsOptions = [
-  {
-    label: "Change Password",
-    icon: <Ionicons name="key" size={25} color="#023E8A" />,
-    textColor: "text-black",
-    iconColor: "black",
-    bgColor: "bg-secondary",
-    route: "ChangePassword",
-  },
-  {
-    label: "Two-Factor Authentication",
-    icon: <Ionicons name="lock-closed" size={25} color="#023E8A" />,
-    textColor: "text-black",
-    iconColor: "black",
-    bgColor: "bg-secondary",
-    route: "PatientProfile",
-  },
-  {
-    label: "Privacy Policy",
-    icon: <Ionicons name="shield-half" size={25} color="#023E8A" />,
-    textColor: "text-black",
-    iconColor: "black",
-    route: "PatientProfile",
-    bgColor: "bg-secondary",
-    route: "PrivacyPolicy",
-  },
-  {
-    label: "Log Out",
-    icon: <MaterialIcons name="logout" size={25} color="#023E8A" />,
-    textColor: "text-black",
-    iconColor: "black",
-    bgColor: "bg-secondary",
-    route: "",
-  },
-  {
-    label: "Delete Account",
-    icon: <MaterialIcons name="delete" size={25} color="red" />,
-    textColor: "text-red-500",
-    iconColor: "red",
-    bgColor: "bg-red-100",
-    route: "PatientProfile",
-  },
+  { label: "Change password", icon: "key-outline", route: "ChangePassword" },
+  { label: "Two-factor authentication", icon: "lock-closed-outline", route: "PatientProfile" },
+  { label: "Privacy policy", icon: "shield-half-outline", route: "PrivacyPolicy" },
+  { label: "Log out", icon: "log-out-outline", route: "" },
+  { label: "Delete account", icon: "trash-outline", route: "PatientProfile", danger: true },
 ];
 
-export const SettingCard = ({
-  backgroundColor = "bg-secondary",
-
-  onLogoutPress,
-}) => {
+export const SettingCard = ({ onLogoutPress }) => {
   const navigation = useNavigation();
 
   return (
-    <View className="mt-4 w-full bg-white rounded-lg" style={{ elevation: 1 }}>
-      <View className={`p-3 w-full rounded-t-lg ${backgroundColor}`}>
-        <Text className="text-xl font-semibold">Security & Settings</Text>
-      </View>
-
+    <ProfileEditCard title="Account">
       {settingsOptions.map((item, index) => (
-        <TouchableOpacity
-          key={index}
-          onPress={
-            item.route === ""
-              ? onLogoutPress
-              : () => navigation.navigate(item.route)
-          }
+        <Pressable
+          key={item.label}
+          onPress={item.route === "" ? onLogoutPress : () => navigation.navigate(item.route)}
+          accessibilityRole="button"
+          className="flex-row items-center gap-3.5 pl-4 active:bg-background"
         >
-          <View className="px-3 py-4 flex-row justify-between items-center">
-            <View className="flex-row gap-3 items-center">
-              <View className={`p-2 rounded-full ${item.bgColor}`}>
-                {item.icon}
-              </View>
-              <Text className={`text-lg font-semibold ${item.textColor}`}>
-                {item.label}
-              </Text>
-            </View>
-            <AntDesign name="right" size={25} color="black" />
+          <View className={`w-9 h-9 rounded-xl items-center justify-center ${item.danger ? "bg-danger-wash" : "bg-background"}`}>
+            <Ionicons name={item.icon} size={18} color={item.danger ? colors.danger : colors.muted} />
           </View>
-        </TouchableOpacity>
+          <View
+            className={`flex-1 flex-row items-center justify-between py-4 pr-4 ${
+              index === settingsOptions.length - 1 ? "" : "border-b border-rule"
+            }`}
+          >
+            <Text className={`text-base ${item.danger ? "text-danger" : "text-ink"}`}>{item.label}</Text>
+            {!item.danger && <Ionicons name="chevron-forward" size={18} color={colors.faint} />}
+          </View>
+        </Pressable>
       ))}
-    </View>
+    </ProfileEditCard>
   );
 };

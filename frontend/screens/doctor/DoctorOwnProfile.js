@@ -1,29 +1,13 @@
-import {
-  FontAwesome5,
-  FontAwesome6,
-  Ionicons,
-  MaterialCommunityIcons,
-  MaterialIcons,
-} from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import React, { useEffect, useState } from "react";
-import {
-  Alert,
-  Image,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useFetchDoctor,
   useUpdateDoctorProfile,
 } from "../../api/hooks/useDoctorData";
-import {
-  ProfileEditCard,
-  SettingCard,
-} from "../../components/Card/ProfileEditCard";
+import { InfoSection, ProfileHeader, SettingCard } from "../../components/Card/ProfileEditCard";
+import EmptyState from "../../components/UI/EmptyState";
 import ContactEditModal from "../../components/modals/ContactEditModal";
 import LogoutModal from "../../components/modals/LogOutModal";
 import ProfessionalModal from "../../components/modals/ProfessionalModal";
@@ -35,108 +19,20 @@ import {
 } from "../../constant/data/doctorDetails";
 import { gender } from "./../../constant/data/patientDetails";
 import { getFileURL, uploadFile } from "../../utils/fileUpload";
+import { colors } from "../../constant/theme";
 
-// Contact info configuration
-const getContactInfoConfig = (contactData) => [
-  {
-    id: "email",
-    title: "Email",
-    icon: { name: "mail", library: "Ionicons", color: "#023E8A" },
-    bgColor: "bg-secondary",
-    value: contactData.email || "Not specified",
-  },
-  {
-    id: "phone",
-    title: "Phone",
-    icon: {
-      name: "phone",
-      library: "MaterialCommunityIcons",
-      color: "#023E8A",
-    },
-    bgColor: "bg-secondary",
-    value: contactData.phone || "Not specified",
-  },
-  {
-    id: "address",
-    title: "Address",
-    icon: { name: "home", library: "MaterialCommunityIcons", color: "#023E8A" },
-    bgColor: "bg-secondary",
-    value: contactData.address || "Not specified",
-  },
+const getContactInfoConfig = (c) => [
+  { id: "email", title: "Email", icon: { name: "mail-outline", library: "Ionicons" }, value: c.email || "Not added" },
+  { id: "phone", title: "Phone", icon: { name: "call-outline", library: "Ionicons" }, value: c.phone || "Not added" },
+  { id: "address", title: "Address", icon: { name: "home-outline", library: "Ionicons" }, value: c.address || "Not added" },
 ];
 
-//Professional Info configuration
-const getProfessionalInfoConfig = (professionalData) => [
-  {
-    id: "exp",
-    title: "Year of Experience",
-    icon: { name: "user-doctor", library: "FontAwesome6", color: "orange" },
-    bgColor: "bg-orange-100",
-    value: professionalData.experience
-      ? `${professionalData.experience} Years`
-      : "Not specified",
-  },
-  {
-    id: "special",
-    title: "Medical Specialty",
-    icon: { name: "book-medical", library: "FontAwesome5", color: "red" },
-    bgColor: "bg-red-100",
-    value: professionalData.specialty || "Not specified",
-  },
-  {
-    id: "work",
-    title: "Current Work Place",
-    icon: { name: "work", library: "MaterialIcons", color: "blue" },
-    bgColor: "bg-blue-100",
-    value: professionalData.workPlace || "Not specified",
-  },
-  {
-    id: "graduate",
-    title: "Graduated From",
-    icon: { name: "school", library: "Ionicons", color: "green" },
-    bgColor: "bg-green-100",
-    value: professionalData.graduated || "Not specified",
-  },
+const getProfessionalInfoConfig = (p) => [
+  { id: "exp", title: "Experience", icon: { name: "time-outline", library: "Ionicons" }, value: p.experience ? `${p.experience} years` : "Not added" },
+  { id: "special", title: "Specialty", icon: { name: "medkit-outline", library: "Ionicons" }, value: p.specialty || "Not added" },
+  { id: "work", title: "Works at", icon: { name: "business-outline", library: "Ionicons" }, value: p.workPlace || "Not added" },
+  { id: "graduate", title: "Studied at", icon: { name: "school-outline", library: "Ionicons" }, value: p.graduated || "Not added" },
 ];
-
-// Reusable Info Row Component
-const InfoRow = ({ item }) => {
-  const IconComponent =
-    item.icon.library === "MaterialCommunityIcons"
-      ? MaterialCommunityIcons
-      : item.icon.library === "FontAwesome5"
-        ? FontAwesome5
-        : item.icon.library === "FontAwesome6"
-          ? FontAwesome6
-          : item.icon.library === "MaterialIcons"
-            ? MaterialIcons
-            : Ionicons;
-
-  return (
-    <View className="flex-row gap-4 px-3 my-2 items-center">
-      <View className={`${item.bgColor || "bg-gray-100"} p-2 rounded-full`}>
-        <IconComponent
-          name={item.icon.name}
-          size={24}
-          color={item.icon.color}
-        />
-      </View>
-      <View>
-        <Text className="text-lg font-semibold">{item.title}</Text>
-        <Text className="text-lg font-normal">{item.value}</Text>
-      </View>
-    </View>
-  );
-};
-
-// Reusable Info Section Component
-const InfoSection = ({ title, config, onEdit }) => (
-  <ProfileEditCard title={title} onEdit={onEdit}>
-    {config.map((item) => (
-      <InfoRow key={item.id} item={item} />
-    ))}
-  </ProfileEditCard>
-);
 
 export default function DoctorOwnProfile({ navigation, session }) {
   const [profilePhoto, setProfilePhoto] = useState(null);
@@ -569,10 +465,10 @@ export default function DoctorOwnProfile({ navigation, session }) {
   };
 
   const showImageOptions = () => {
-    Alert.alert("Select Profile Photo", "Choose an option", [
-      { text: "📷 Camera", onPress: pickImageFromCamera },
-      { text: "🖼️ Gallery", onPress: pickImage },
-      { text: "❌ Cancel", style: "cancel" },
+    Alert.alert("Profile photo", undefined, [
+      { text: "Take photo", onPress: pickImageFromCamera },
+      { text: "Choose from library", onPress: pickImage },
+      { text: "Cancel", style: "cancel" },
     ]);
   };
 
@@ -580,119 +476,46 @@ export default function DoctorOwnProfile({ navigation, session }) {
 
   if (isLoading) {
     return (
-      <View
-        style={{ paddingTop: insets.top }}
-        className="bg-background flex-1 justify-center items-center"
-      >
-        <Text className="text-lg">Loading profile...</Text>
+      <View className="flex-1 bg-background items-center justify-center">
+        <ActivityIndicator color={colors.primary} />
       </View>
     );
   }
 
   if (isError) {
     return (
-      <View
-        style={{ paddingTop: insets.top }}
-        className="bg-background flex-1 justify-center items-center"
-      >
-        <Text className="text-lg text-red-500">
-          Error loading profile: {error?.message}
-        </Text>
+      <View className="flex-1 bg-background justify-center">
+        <EmptyState tone="danger" icon="cloud-offline-outline" title="Couldn't load your profile" body={error?.message || "Check your connection and try again."} />
       </View>
     );
   }
 
-  console.log(profilePhoto?.uri);
-  return (
-    <View style={{ paddingTop: insets.top }} className="bg-background">
-      <Text className="text-2xl font-semibold font-alata mt-6 mb-2 mx-5">
-        Profile
-      </Text>
+  const meta = [professionalData.specialty, profileData.age ? `${profileData.age} years` : null].filter(Boolean).join(", ");
 
+  return (
+    <View className="flex-1 bg-background">
       <ScrollView
-        className="bg-background mb-14"
+        className="flex-1"
+        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="px-5 pt-4 pb-5">
-          {/* Profile Header */}
-          <View
-            className="w-full p-3 rounded-lg bg-white flex-row justify-between items-center mb-1"
-            style={{ elevation: 1 }}
-          >
-            <View className="flex-row items-center gap-3">
-              <View>
-                <TouchableOpacity
-                  onPress={showImageOptions}
-                  disabled={isUploading} // Disable when uploading
-                >
-                  {/* Fixed: Image source logic */}
-                  <Image
-                    className="w-[70px] h-[70px] border border-gray-600 rounded-full"
-                    source={
-                      profilePhoto?.uri
-                        ? { uri: profilePhoto.uri }
-                        : require("../../assets/profile/profile_m.png")
-                    }
-                  />
+        <Text accessibilityRole="header" className="font-display text-[30px] leading-9 text-ink">
+          Profile
+        </Text>
 
-                  {/* Show upload progress */}
-                  {isUploading && (
-                    <View className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center">
-                      <Text className="text-white text-xs">
-                        {uploadProgress}%
-                      </Text>
-                    </View>
-                  )}
+        <ProfileHeader
+          name={`Dr. ${profileData.name || ""}`.trim()}
+          meta={meta}
+          photoUri={profilePhoto?.uri}
+          uploading={isUploading}
+          progress={uploadProgress}
+          onPhotoPress={showImageOptions}
+          onEdit={() => setProfileModalVisible(true)}
+        />
 
-                  <Ionicons
-                    className="border rounded-full"
-                    style={{
-                      position: "absolute",
-                      bottom: 0,
-                      right: 0,
-                      backgroundColor: "white",
-                    }}
-                    name="camera-outline"
-                    size={24}
-                    color="black"
-                  />
-                </TouchableOpacity>
-              </View>
-              <View className="flex items-start justify-start">
-                <Text className="text-2xl text-center font-medium">
-                  Dr. {profileData.name || "Loading..."}
-                </Text>
-                {profileData.age && profileData.gender && (
-                  <Text className="text-lg text-gray-500 font-medium">
-                    {profileData.age} years old, {profileData.gender}
-                  </Text>
-                )}
-              </View>
-            </View>
-            <TouchableOpacity onPress={() => setProfileModalVisible(true)}>
-              <MaterialIcons name="edit" size={28} color="black" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Contact Information */}
-          <InfoSection
-            title="Contact Information"
-            config={getContactInfoConfig(contactData)}
-            onEdit={() => setContactModalVisible(true)}
-          />
-
-          {/* Professional Information */}
-          <InfoSection
-            title="Professional Information"
-            config={getProfessionalInfoConfig(professionalData)}
-            onEdit={() => setProfessionalModalVisible(true)}
-          />
-
-          <SettingCard
-            navigation={navigation}
-            onLogoutPress={() => setLogoutModalVisible(true)}
-          />
-        </View>
+        <InfoSection title="Contact details" config={getContactInfoConfig(contactData)} onEdit={() => setContactModalVisible(true)} />
+        <InfoSection title="Professional details" config={getProfessionalInfoConfig(professionalData)} onEdit={() => setProfessionalModalVisible(true)} />
+        <SettingCard onLogoutPress={() => setLogoutModalVisible(true)} />
       </ScrollView>
 
       {/* Modals */}

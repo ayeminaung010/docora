@@ -1,18 +1,14 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useState } from "react";
-import {
-  Alert,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePopularDoctors , useFilterByName} from "../../api/hooks/useDoctorData";
 import Logo from "../../assets/logo/docora_hospital.svg";
-import PopularDoctorsCard from "../../components/Card/PopularDoctorsCard";
+import PopularDoctorsCard, { DoctorListSkeleton } from "../../components/Card/PopularDoctorsCard";
 import SpecialitiesShowCard from "../../components/Card/SpecialitiesShowCard";
+import SearchField from "../../components/Form/SearchField";
+import { useAuth } from "../../components/Providers/AuthProvider";
+import EmptyState from "../../components/UI/EmptyState";
 import {
   Cardiologist,
   Dentist,
@@ -21,6 +17,7 @@ import {
   Pediatrician,
   Psychiatrist,
 } from "../../constant/data/doctorDetails";
+import { colors } from "../../constant/theme";
 
 export default function PatientHome({ navigation }) {
   const { mutate: searchByName, isPending: isSearching } = useFilterByName();
@@ -50,127 +47,128 @@ export default function PatientHome({ navigation }) {
     {
       id: 1,
       name: "General Physician",
-      icon: <GeneralPhysician width={30} height={30} />,
+      icon: <GeneralPhysician width={24} height={24} />,
     },
     {
       id: 2,
       name: "Dermatologist",
-      icon: <Dermatologist width={30} height={30} />,
+      icon: <Dermatologist width={24} height={24} />,
     },
     {
       id: 3,
       name: "Pediatrician",
-      icon: <Pediatrician width={30} height={30} />,
+      icon: <Pediatrician width={24} height={24} />,
     },
     {
       id: 4,
       name: "Dentist",
-      icon: <Dentist width={30} height={30} />,
+      icon: <Dentist width={24} height={24} />,
     },
     {
       id: 5,
       name: "Cardiologist",
-      icon: <Cardiologist width={30} height={30} />,
+      icon: <Cardiologist width={24} height={24} />,
     },
     {
       id: 6,
       name: "Psychiatrist",
-      icon: <Psychiatrist width={30} height={30} />,
+      icon: <Psychiatrist width={24} height={24} />,
     },
   ];
 
   const [specialtyData, setspecialtyData] = useState(specialty);
   const [popularDoctors, setPopularDoctors] = useState([]);
   const [search, setSearch] = useState("");
-  // const { user, logout } = useAuth();
-  // logout();
+  const { user } = useAuth();
+  const firstName = user?.name?.trim().split(" ")[0];
 
   const popularDoctorsMutation = usePopularDoctors();
 
+  const loadPopularDoctors = async () => {
+    try {
+      setPopularDoctors(await popularDoctorsMutation.mutateAsync());
+    } catch (error) {
+      console.log("Popular doctors failed to load", error?.message);
+    }
+  };
+
   useEffect(() => {
-    const loadPopularDoctors = async () => {
-      try {
-        const arr = await popularDoctorsMutation.mutateAsync();
-        setPopularDoctors(arr); // <-- arr is an array now
-      } catch (error) {
-        const errorMessage =
-          error?.response?.data?.message ||
-          error?.message ||
-          "Doctors loading Failed";
-        Alert.alert("Load Failed", errorMessage);
-      }
-    };
     loadPopularDoctors();
   }, []);
 
   const insets = useSafeAreaInsets();
   return (
-    <View
-      style={{ flex: 1, paddingTop: insets.top }}
-      className=" bg-background"
-    >
-      <View className=" flex-row justify-between items-center px-5 py-5 bg-background ">
-        <Logo width={60} height={50} />
-        <TouchableOpacity onPress={() => navigation.navigate("Notifications")}>
-          <Ionicons name="notifications-outline" size={26} color="#023E8A" />
-        </TouchableOpacity>
-      </View>
+    <View style={{ flex: 1, paddingTop: insets.top }} className="bg-background">
       <ScrollView
-        className=" bg-background pt-3 "
-        style={{
-          flex: 1,
-          // paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
-        }}
-        contentContainerStyle={{ flexGrow: 1 }}
+        className="flex-1"
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="">
-          {/* search bar  */}
-          <View className=" flex-row items-center bg-white rounded-lg px-5 mx-5 ">
-            <Ionicons name="search" size={20} color="#999" className="" />
-            <TextInput
-              className="border border-white tracking-wider rounded-xl px-4 py-2 text-base bg-white text-black h-[55px]"
-              placeholder="Search  by doctor name"
-              value={search}
-              onChangeText={setSearch}
-              returnKeyType="search"
-              onSubmitEditing={handleSearch}
-            />
-          </View>
+        <View className="flex-row items-center justify-between pt-3 pb-5">
+          <Logo width={44} height={36} color={colors.primary} accessibilityLabel="Docora" />
+          <Pressable
+            onPress={() => navigation.navigate("Notifications")}
+            accessibilityRole="button"
+            accessibilityLabel="Notifications"
+            className="w-11 h-11 rounded-full bg-card border border-rule items-center justify-center active:opacity-70"
+          >
+            <Ionicons name="notifications-outline" size={20} color={colors.ink} />
+          </Pressable>
+        </View>
 
-          {/* specialty box  */}
-          <View className="flex-row justify-center items-center flex-wrap gap-2 mt-4 mx-5">
+        {firstName ? <Text className="text-[15px] text-muted">Hi, {firstName}</Text> : null}
+        <Text accessibilityRole="header" className="font-display text-[32px] leading-[38px] text-ink mb-4">
+          Find a doctor
+        </Text>
+
+        <SearchField
+          placeholder="Search by doctor's name"
+          value={search}
+          onChangeText={setSearch}
+          onSubmitEditing={handleSearch}
+          editable={!isSearching}
+        />
+
+        <Text accessibilityRole="header" className="text-[17px] font-semibold text-ink mt-8 mb-3">
+          Browse by specialty
+        </Text>
+        <View className="bg-card rounded-[20px] overflow-hidden">
+          <View className="flex-row flex-wrap -mr-px -mb-px">
             {specialtyData?.map((item) => (
-              <SpecialitiesShowCard
-                key={item.id}
-                id={item.id}
-                name={item.name}
-                icon={item.icon}
-                navigation={navigation}
-              />
+              <SpecialitiesShowCard key={item.id} name={item.name} icon={item.icon} navigation={navigation} />
             ))}
           </View>
-
-          {/* most popular doctor  */}
-          <View className=" mx-5 mb-5">
-            <Text className=" text-xl font-semibold mt-5">
-              Most Popular Doctors
-            </Text>
-
-            <View className="mt-4">
-              {popularDoctors.length === 0 ? (
-                <Text>No doctors to show yet.</Text>
-              ) : (
-                popularDoctors.map((item) => (
-                  <PopularDoctorsCard
-                    key={item?._id || item?.userId?._id}
-                    item={item}
-                  />
-                ))
-              )}
-            </View>
-          </View>
         </View>
+
+        <Text accessibilityRole="header" className="text-[17px] font-semibold text-ink mt-8 mb-3">
+          Popular doctors
+        </Text>
+        {popularDoctorsMutation.isPending ? (
+          <DoctorListSkeleton />
+        ) : popularDoctorsMutation.isError ? (
+          <View className="bg-card rounded-[20px] pb-6">
+            <EmptyState
+              tone="danger"
+              icon="cloud-offline-outline"
+              title="Couldn't load doctors"
+              body="Check your connection, then try again."
+              className="pb-4"
+            />
+            <Pressable onPress={loadPopularDoctors} accessibilityRole="button" className="self-center px-4 h-10 justify-center">
+              <Text className="text-[15px] font-semibold text-primary">Try again</Text>
+            </Pressable>
+          </View>
+        ) : popularDoctors.length === 0 ? (
+          <EmptyState
+            icon="people-outline"
+            title="No doctors listed yet"
+            body="Browse a specialty above, or search for a doctor you know."
+            className="bg-card rounded-[20px]"
+          />
+        ) : (
+          popularDoctors.map((item) => <PopularDoctorsCard key={item?._id || item?.userId?._id} item={item} />)
+        )}
       </ScrollView>
     </View>
   );

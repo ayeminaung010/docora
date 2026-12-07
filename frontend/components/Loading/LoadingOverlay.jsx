@@ -1,25 +1,23 @@
 import { ActivityIndicator, Text, View } from "react-native";
+import { colors } from "../../constant/theme";
 
 const LoadingOverlay = ({ message, progress }) => (
-    <View className="absolute inset-0 bg-black/20 rounded-xl flex-row items-center justify-center">
-      <View className="bg-white rounded-xl p-4 flex-row items-center gap-3 shadow-lg">
-        <ActivityIndicator size="small" color="#007AFF" />
-        <View>
-          <Text className="text-gray-700 font-medium">{message}</Text>
-          {progress > 0 && (
-            <View className="mt-1">
-              <View className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
-                <View 
-                  className="h-full bg-blue-500 rounded-full transition-all duration-300"
-                  style={{ width: `${progress}%` }}
-                />
-              </View>
-              <Text className="text-xs text-gray-500 mt-1">{progress}%</Text>
+  <View className="absolute inset-0 bg-background/80 rounded-[20px] items-center justify-center">
+    <View className="bg-card rounded-[16px] border border-rule px-4 py-3.5 flex-row items-center gap-3">
+      <ActivityIndicator size="small" color={colors.primary} />
+      <View>
+        <Text className="text-[15px] font-semibold text-ink">{message}</Text>
+        {progress > 0 && (
+          <View className="mt-2 flex-row items-center gap-2">
+            <View className="w-32 h-1.5 bg-rule/70 rounded-full overflow-hidden">
+              <View className="h-full bg-primary rounded-full" style={{ width: `${progress}%` }} />
             </View>
-          )}
-        </View>
+            <Text className="text-xs text-muted tabular-nums">{progress}%</Text>
+          </View>
+        )}
       </View>
     </View>
-  );
+  </View>
+);
 
-  export default LoadingOverlay;
+export default LoadingOverlay;

@@ -1,116 +1,85 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState } from "react";
-import {
-  FlatList,
-  Pressable,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { appointmentForDoctor } from "../../constant/data/appointment";
-import { isSessionEnd, timeSortingAscending } from "../../utils/helper";
+import { FlatList, Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AppointmentDCard from "../../components/Card/AppointmentDCard";
-import AntDesign from "@expo/vector-icons/AntDesign";
 import FilterModal from "../../components/modals/FilterModal";
+import EmptyState from "../../components/UI/EmptyState";
+import SegmentedControl from "../../components/UI/SegmentedControl";
+import { appointmentForDoctor } from "../../constant/data/appointment";
+import { colors } from "../../constant/theme";
+import { isSessionEnd, timeSortingAscending } from "../../utils/helper";
+
+const modes = [
+  { label: "Upcoming", value: "upcoming" },
+  { label: "Past", value: "past" },
+];
 
 export default function Schedule() {
+  const insets = useSafeAreaInsets();
   const [mode, setMode] = useState("upcoming");
   const [filterModalVisible, setFilterModalVisible] = useState(false);
 
-  const renderCard = ({ item }) => (
-    <AppointmentDCard
-      patientProfile={item?.patientData?.profile}
-      patientName={item?.patientData?.name}
-      patientAge={item?.patientData?.age}
-      patientGender={item?.patientData?.gender}
-      date={item.date}
-      time={item.time}
-      channelType={item.channelType}
-      mode={item.mode}
-      status={item.status}
-    />
+  // mode is derived from the clock, so finished visits move to Past on their own.
+  const appointments = useMemo(
+    () =>
+      timeSortingAscending(
+        appointmentForDoctor.map((a) => ({ ...a, mode: isSessionEnd(a.date, a.time) ? "past" : "upcoming" }))
+      ),
+    []
   );
+  const visible = useMemo(() => appointments.filter((a) => a.mode === mode), [appointments, mode]);
 
-  //after time appointment time  -> mode change to past integrate API
-  const appointmentsMode = useMemo(() => {
-    return appointmentForDoctor.map((appointment) => ({
-      ...appointment,
-      mode: isSessionEnd(appointment.date, appointment.time)
-        ? "past"
-        : "upcoming",
-    }));
-  }, [appointmentForDoctor]);
-
-  const filterAppointments = useMemo(() => {
-    const sortedAppoinments = timeSortingAscending(appointmentForDoctor);
-    return sortedAppoinments.filter((appointment) => appointment.mode === mode);
-  }, [appointmentsMode, mode]);
-
-  const handleFilterPress = () => {
-    setFilterModalVisible(true);
-    console.log(filterAppointments);
-  };
-
-  const handleFilterSubmit = () => {
-    setFilterModalVisible(false);
-    console.log(filterAppointments);
-  };
-  const insets = useSafeAreaInsets();
   return (
-    <View style={{ paddingTop: insets.top }} className=" flex-1 bg-background px-5">
-      <View className=" flex-row justify-between items-center  py-5 bg-background ">
-        <Text className="text-2xl font-alata">Appointments</Text>
-        <TouchableOpacity onPress={() => handleFilterPress()}>
-          <AntDesign name="filter" size={30} color="#023E8A" />
-        </TouchableOpacity>
-      </View>
-      <View className=" flex-row justify-beteen items-center  border border-secondary rounded-xl  w-full">
+    <View style={{ paddingTop: insets.top + 12 }} className="flex-1 bg-background px-5">
+      <View className="flex-row items-center justify-between">
+        <Text accessibilityRole="header" className="font-display text-[30px] leading-9 text-ink">
+          Appointments
+        </Text>
         <Pressable
-          onPress={() => setMode("upcoming")}
-          className={` w-1/2  py-4 rounded-l-xl ${
-            mode === "upcoming" ? "bg-primary  " : "bg-secondary"
-          }`}
+          onPress={() => setFilterModalVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Filter appointments"
+          className="w-11 h-11 rounded-full bg-card border border-rule items-center justify-center active:opacity-70"
         >
-          <Text
-            className={`text-center text-xl font-semibold ${
-              mode === "upcoming" && "text-white"
-            } `}
-          >
-            Upcoming
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setMode("past")}
-          className={`w-1/2 py-4 rounded-r-xl ${
-            mode === "past" ? "bg-primary rounded-r-xl" : "bg-secondary "
-          }`}
-        >
-          <Text
-            className={`text-center text-xl font-semibold ${
-              mode === "past" && "text-white"
-            } `}
-          >
-            Past
-          </Text>
+          <Ionicons name="options-outline" size={20} color={colors.ink} />
         </Pressable>
       </View>
+      <SegmentedControl options={modes} value={mode} onChange={setMode} className="mt-4" />
 
       <FlatList
         className="mt-5"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 50 }}
-        data={filterAppointments}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => item?.mode === mode && renderCard({ item })}
+        contentContainerStyle={{ paddingBottom: 32, flexGrow: 1 }}
+        data={visible}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => (
+          <AppointmentDCard
+            patientProfile={item?.patientData?.profile}
+            patientName={item?.patientData?.name}
+            patientAge={item?.patientData?.age}
+            patientGender={item?.patientData?.gender}
+            date={item.date}
+            time={item.time}
+            channelType={item.channelType}
+            mode={item.mode}
+            status={item.status}
+          />
+        )}
+        ListEmptyComponent={
+          mode === "upcoming" ? (
+            <EmptyState icon="calendar-outline" title="No visits booked" body="New bookings from patients will appear here." />
+          ) : (
+            <EmptyState icon="time-outline" title="No past visits" body="Finished and missed visits will show up here." />
+          )
+        }
       />
 
-      <View className="flex-1 justify-center items-center">
-        <FilterModal
-          visible={filterModalVisible}
-          onClose={() => setFilterModalVisible(false)}
-          onSubmit={handleFilterSubmit}
-        />
-      </View>
+      <FilterModal
+        visible={filterModalVisible}
+        onClose={() => setFilterModalVisible(false)}
+        onSubmit={() => setFilterModalVisible(false)}
+      />
     </View>
   );
 }

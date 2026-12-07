@@ -1,37 +1,42 @@
-import { View, Text, TouchableOpacity } from 'react-native'
+import { Text, TouchableOpacity, View } from "react-native";
 
-const CustomButton = ({ icon, title, onPress, disabled, width= 'w-full', variant = 'primary', className = '', textClassName = '' }) => {
-  const baseButtonClasses = " my-2 py-3 px-6 rounded-xl items-center justify-center focus:outline-none focus:ring-2 focus:ring-opacity-75 transition-transform transform active:scale-95";
-  const baseTextClasses = "text-lg font-semibold font-alata  border-gray-500";
+const boxByVariant = {
+  primary: "bg-primary",
+  secondary: "bg-card border border-rule",
+  danger: "bg-danger",
+};
 
-  // --- Variant-specific classes ---
-  const buttonVariantClasses = {
-    primary: 'bg-primary focus:ring-blue-400',
-    secondary: 'bg-white  border-gray-100 border-2 ',
-    green: 'bg-green-700 border-green-800',
-  };
+const labelByVariant = {
+  primary: "text-white",
+  secondary: "text-ink",
+  danger: "text-white",
+};
 
-  const textVariantClasses = {
-    primary: 'text-white',
-    secondary: 'text-primary',
-    green: 'text-white'
-  };
-
-  return (
+const CustomButton = ({
+  icon,
+  title,
+  onPress,
+  disabled,
+  width = "w-full",
+  variant = "primary",
+  className = "",
+  textClassName = "",
+}) => (
   <TouchableOpacity
-    onPress={onPress} disabled={disabled}
-    className={`${baseButtonClasses} ${className} ${width} ${disabled ? 'bg-gray-400' : buttonVariantClasses[variant]}`}
-    activeOpacity={0.8}
+    onPress={onPress}
+    disabled={disabled}
+    activeOpacity={0.85}
+    accessibilityRole="button"
+    accessibilityState={{ disabled: !!disabled }}
+    className={`my-2 h-[52px] px-5 rounded-[14px] items-center justify-center ${width} ${boxByVariant[variant]} ${disabled ? "opacity-40" : ""} ${className}`}
   >
-    <View className="flex-row items-center gap-3">
+    <View className="flex-row items-center gap-2">
       {icon}
-    <Text className={`${baseTextClasses} ${textVariantClasses[variant]} ${textClassName}`}>
-       {title}
-    </Text>
+      <Text className={`text-base font-semibold ${labelByVariant[variant]} ${textClassName}`}>
+        {title}
+      </Text>
     </View>
-    
   </TouchableOpacity>
-  )
-}
+);
 
-export default CustomButton
+export default CustomButton;

@@ -1,12 +1,9 @@
 import React from "react";
-import { View, Text, TextInput, TouchableOpacity, Alert } from "react-native";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { useResendSignUpOTP, useVerifyOTP } from "../../api/hooks/useAuthenticate";
 import CustomButton from "../../components/Buttons/CustomButton";
-import {
-  useVerifyOTP,
-  useResendSignUpOTP,
-} from "../../api/hooks/useAuthenticate";
+import CodeField from "../../components/Form/CodeField";
 import { useAuth } from "../../components/Providers/AuthProvider";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function VerifyScreen({ navigation, route }) {
   const { user } = useAuth();
@@ -19,83 +16,53 @@ export default function VerifyScreen({ navigation, route }) {
   const isVerify = otp !== "";
 
   const handleVerifyOTP = async () => {
-    const otpData = {
-      email: email,
-      otp: otp.trim(),
-    };
-
     try {
-      await verifyOTPMutation.mutateAsync(otpData);
+      await verifyOTPMutation.mutateAsync({ email: email, otp: otp.trim() });
       navigation.navigate("Login");
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        "OTP verification failed. Please try again.";
-
-      Alert.alert("Verification Failed", errorMessage);
+      Alert.alert(
+        "That code didn't work",
+        error.response?.data?.message || error.message || "Check the code and try again."
+      );
     }
   };
 
   const handleResendOTP = async () => {
-    if (resendOTPMutation.isPending) {
-      return;
-    }
+    if (resendOTPMutation.isPending) return;
     try {
-      // Pass the email and name to the resend mutation
-      console.log("email: ", email, "name: ", name);
-
       await resendOTPMutation.mutateAsync({ email, name });
-      Alert.alert("Success", "A new OTP has been sent to your email.");
+      Alert.alert("Code sent", "We emailed you a new code.");
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        "Failed to resend OTP. Please try again later.";
-
-      Alert.alert("Resend Failed", errorMessage);
+      Alert.alert(
+        "Couldn't send a new code",
+        error.response?.data?.message || error.message || "Try again in a few minutes."
+      );
     }
   };
 
-  const insets = useSafeAreaInsets();
-
   return (
-    <View
-      // style={{ flex: 1, paddingTop: insets.top }}
-      className="flex-1 justify-start items-center px-5 bg-background"
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}
+      keyboardShouldPersistTaps="handled"
     >
-      <View className="w-full mt-5">
-        <Text className="text-xl font-semibold mb-1">Enter OTP</Text>
-      </View>
-      <Text className="text-lg font-normal my-3">
-        We have sent a verification code to your email address. Please enter it
-        below.
+      <Text className="text-base leading-6 text-muted mb-6">
+        Enter the 6-digit code we sent to <Text className="font-semibold text-ink">{email}</Text>.
       </Text>
-      <TextInput
-        className="border w-full border-gray-300 rounded-xl mb-3 px-4 py-2 text-base bg-white text-black h-[55px]"
-        placeholder="Enter OTP"
-        placeholderTextColor="#999"
-        value={otp}
-        onChangeText={setOtp}
-        keyboardType="numeric"
-        maxLength={6}
-      />
+      <CodeField value={otp} onChangeText={setOtp} />
       <CustomButton
-        title={verifyOTPMutation.isPending ? "Verifying..." : "Verify"}
+        title={verifyOTPMutation.isPending ? "Checking…" : "Verify email"}
         disabled={!isVerify || verifyOTPMutation.isPending}
-        variant="primary"
         onPress={handleVerifyOTP}
       />
-      <View className="flex-row justify-center items-center my-3">
-        <Text className="text-md text-center font-normal text-gray-500 my-2 mr-2">
-          Didn't receive the code?
-        </Text>
-        <TouchableOpacity onPress={handleResendOTP}>
-          <Text className="text-center text-md text-primary font-semibold underline underline-offset-1">
-            Resend
+      <View className="flex-row justify-center mt-5">
+        <Text className="text-[15px] text-muted">Didn't get it? </Text>
+        <Pressable onPress={handleResendOTP} hitSlop={8} accessibilityRole="button">
+          <Text className="text-[15px] font-semibold text-primary">
+            {resendOTPMutation.isPending ? "Sending…" : "Send a new code"}
           </Text>
-        </TouchableOpacity>
+        </Pressable>
       </View>
-    </View>
+    </ScrollView>
   );
 }

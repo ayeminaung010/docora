@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import {
   configureReanimatedLogger,
   ReanimatedLogLevel,
@@ -23,9 +24,6 @@ SplashScreen.preventAutoHideAsync();
 
 export default function App() {
   const [loaded, error] = useFonts({
-    "Inter-Regular": require("./assets/fonts/inter/Inter_Regular.ttf"),
-    "Inter-Bold": require("./assets/fonts/inter/Inter_Bold.ttf"),
-    "Inter-SemiBold": require("./assets/fonts/inter/Inter_SemiBold.ttf"),
     "Alata-Regular": require("./assets/fonts/alata/Alata-Regular.ttf"),
   });
 
@@ -43,6 +41,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
+      <StatusBar style="dark" />
       <NavigationContainer ref={navigationRef}>
         <AuthProvider>
           <QueryClientProvider client={queryClient}>

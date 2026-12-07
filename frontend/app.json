@@ -9,8 +9,8 @@
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/logo/docora_hospital.png",
-      "resizeMode": "cover",
-      "backgroundColor": "#ffffff"
+      "resizeMode": "contain",
+      "backgroundColor": "#F3F4F0"
     },
     "ios": {
       "supportsTablet": true
@@ -34,7 +34,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#232323",
+          "backgroundColor": "#F3F4F0",
           "image": "./assets/logo/docora_hospital.png",
           "dark": {
             "image": "./assets/logo/docora_hospital.png",

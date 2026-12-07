@@ -9,6 +9,10 @@ import {
   stackScreens,
 } from "../constant/screens";
 import { userRoles } from "../constant/data/role";
+import { colors } from "../constant/theme";
+
+// Paper behind every stack screen, so transitions never flash white.
+const stackOptions = { contentStyle: { backgroundColor: colors.paper } };
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -36,13 +40,17 @@ function BottomTabs({ route }) {
             ? tabConfig.icon
             : `${tabConfig.icon}-outline`;
 
-          return <Ionicons name={iconName} size={24} color={color} />;
+          return <Ionicons name={iconName} size={22} color={color} />;
         },
-        tabBarActiveTintColor: "#023E8A",
-        tabBarInactiveTintColor: "#023E8A",
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.faint,
         tabBarStyle: {
-          backgroundColor: "#E6F2FF",
+          backgroundColor: colors.card,
+          borderTopColor: colors.rule,
+          elevation: 0,
         },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        sceneStyle: { backgroundColor: colors.paper },
         headerShown: false, // Apply headerShown to all screens in the navigator
         // tabBarShowLabel: false,
       })}
@@ -57,7 +65,7 @@ function BottomTabs({ route }) {
 
 export default function AppNavigator() {
   return (
-    <Stack.Navigator initialRouteName="BottomTabs">
+    <Stack.Navigator initialRouteName="BottomTabs" screenOptions={stackOptions}>
       {/* Add BottomTabs screen with special handling */}
       <Stack.Screen
         name="BottomTabs"
@@ -91,7 +99,7 @@ export function AuthNavigator({user}) {
 
   const navigatorKey = user ? `auth-${user._id || 'user'}-${user.verifyEmail}-${user.role}` : 'auth-no-user';
   return (
-    <Stack.Navigator initialRouteName={initialRouteName}>
+    <Stack.Navigator initialRouteName={initialRouteName} screenOptions={stackOptions}>
       {authScreens.map((screen) => (
         <Stack.Screen
           key={navigatorKey}

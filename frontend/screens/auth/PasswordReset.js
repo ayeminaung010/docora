@@ -1,110 +1,72 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Alert } from "react-native";
-import CustomButton from "../../components/Buttons/CustomButton";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { useResetPassword } from "../../api/hooks/useAuthenticate";
-import Ionicons from "@expo/vector-icons/Ionicons";
-
+import CustomButton from "../../components/Buttons/CustomButton";
+import TextField from "../../components/Form/TextField";
 
 export default function PasswordReset({ navigation, route }) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = React.useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
 
   const { email, otp } = route.params;
 
   const resetPasswordMutation = useResetPassword();
 
-  // Check if passwords are valid and match
-  const isFormValid =
-    newPassword.length >= 6 && newPassword === confirmPassword;
+  const isFormValid = newPassword.length >= 6 && newPassword === confirmPassword;
+  const mismatch = confirmPassword !== "" && newPassword !== confirmPassword;
 
   const handlePasswordReset = async () => {
     try {
       await resetPasswordMutation.mutateAsync({ email, otp, newPassword });
-      Alert.alert(
-        "Success",
-        "Your password has been reset successfully. You can now log in with your new password.",
-        [{ text: "OK", onPress: () => navigation.navigate("Login") }]
-      );
+      Alert.alert("Password changed", "Log in with your new password.", [
+        { text: "Log in", onPress: () => navigation.navigate("Login") },
+      ]);
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        "Failed to reset password. Please try again.";
-      Alert.alert("Password Reset Failed", errorMessage);
+      Alert.alert(
+        "Couldn't change your password",
+        error.response?.data?.message || error.message || "Try again."
+      );
     }
   };
 
   return (
-    <View className="flex-1 justify-start items-center px-5 bg-background">
-      <View className="w-full mt-5">
-        <Text className="text-xl font-semibold mb-1">Set a New Password</Text>
-      </View>
-      <Text className="text-lg font-normal my-3">
-        Enter your new password below. It must be at least 6 characters long.
-      </Text>
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Text className="text-base leading-6 text-muted mb-6">Choose a password you don't use anywhere else.</Text>
 
-     <View className="mb-3 w-full ">
-            <Text className="text-lg font-medium mb-2">Password</Text>
-      <TextInput
-        secureTextEntry={!showPassword}
-        className="border border-white tracking-wider w-full rounded-xl px-4 py-2 text-base bg-white text-black h-[55px]"
-        placeholder="Enter Your Password"
-        placeholderTextColor="#999"
+      <TextField
+        label="New password"
+        placeholder="At least 6 characters"
+        secure
         value={newPassword}
         onChangeText={setNewPassword}
+        textContentType="newPassword"
+        hint="Use 6 or more characters."
       />
-      <TouchableOpacity
-        onPress={() => setShowPassword(!showPassword)}
-        className="absolute right-5 bottom-5"
-      >
-        {showPassword ? (
-          <Ionicons name="eye-off-outline" size={24} color="#999" />
-        ) : (
-          <Ionicons name="eye-outline" size={24} color="#999" />
-        )}
-      </TouchableOpacity>
-      </View>
-
-     <View className="mb-3 w-full ">
-            <Text className="text-lg font-medium mb-2">Password</Text>
-      <TextInput
-        className="border border-white tracking-wider w-full rounded-xl px-4 py-2 text-base bg-white text-black h-[55px]"
-        placeholder="Confirm New Password"
-        placeholderTextColor="#999"
+      <TextField
+        label="Confirm new password"
+        placeholder="Type it again"
+        secure
         value={confirmPassword}
         onChangeText={setConfirmPassword}
-        secureTextEntry={!showConfirmPassword}
+        textContentType="newPassword"
+        error={mismatch ? "Passwords don't match." : undefined}
       />
-    <TouchableOpacity
-        onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-        className="absolute right-5 bottom-5"
-      >
-        {showConfirmPassword ? (
-          <Ionicons name="eye-off-outline" size={24} color="#999" />
-        ) : (
-          <Ionicons name="eye-outline" size={24} color="#999" />
-        )}
-      </TouchableOpacity>
 
-      </View>
       <CustomButton
-        title={resetPasswordMutation.isPending ? "Submitting..." : "Submit"}
+        title={resetPasswordMutation.isPending ? "Saving…" : "Save new password"}
         disabled={!isFormValid || resetPasswordMutation.isPending}
-        variant="primary"
         onPress={handlePasswordReset}
       />
-      <View className="flex-row justify-center items-center my-3">
-        <Text className="text-md text-center font-normal text-gray-500 my-2 mr-2">
-          Remember your password?
-        </Text>
-        <TouchableOpacity onPress={() => navigation.navigate("Login")}>
-          <Text className="text-center text-md text-primary font-semibold underline underline-offset-1">
-            Log in
-          </Text>
-        </TouchableOpacity>
+      <View className="flex-row justify-center mt-5">
+        <Text className="text-[15px] text-muted">Remembered it? </Text>
+        <Pressable onPress={() => navigation.navigate("Login")} hitSlop={8} accessibilityRole="link">
+          <Text className="text-[15px] font-semibold text-primary">Log in</Text>
+        </Pressable>
       </View>
-    </View>
+    </ScrollView>
   );
 }

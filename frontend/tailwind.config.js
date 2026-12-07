@@ -1,3 +1,5 @@
+const { colors: c } = require("./constant/theme");
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -7,31 +9,28 @@ module.exports = {
     "./navigation/**/*.{js,jsx,ts,tsx}",
   ],
   presets: [require("nativewind/preset")],
+  // "class" so the web build does not crash when the browser toggles color scheme; the app is light-only.
+  darkMode: "class",
   theme: {
     extend: {
       fontFamily: {
-        sans: [
-          'Inter-Regular',
-          'Inter-SemiBold',
-          'Inter-Bold',
-        ],
-        'alata': ['Alata-Regular'],
+        // Alata echoes the Docora wordmark; body text stays on the platform font.
+        display: ["Alata-Regular"],
       },
-      colors:{
-        primary: {
-          DEFAULT: '#023E8A', // Example: Blue
-          // light: '#66b3ff', // Example: Light blue
-          // dark: '#0056b3', // Example: Dark blue
-        },
-        secondary: {
-          DEFAULT: '#BCDAFF',
-        },
-        background: {
-          DEFAULT: '#E6F2FF', 
-        },
-      }
+      colors: {
+        primary: { DEFAULT: c.primary, wash: c.primaryWash },
+        background: { DEFAULT: c.paper },
+        card: c.card,
+        ink: c.ink,
+        muted: c.muted,
+        faint: c.faint,
+        rule: c.rule,
+        success: { DEFAULT: c.success, wash: c.successWash },
+        warn: { DEFAULT: c.warn, wash: c.warnWash },
+        danger: { DEFAULT: c.danger, wash: c.dangerWash },
+        star: c.star,
+      },
     },
   },
   plugins: [],
 };
-

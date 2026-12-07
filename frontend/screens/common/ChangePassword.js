@@ -1,121 +1,57 @@
-import {
-  TextInput,
-  View,
-  Text,
-  TouchableOpacity,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useState } from "react";
+import { ScrollView, Text } from "react-native";
 import CustomButton from "../../components/Buttons/CustomButton";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import TextField from "../../components/Form/TextField";
 
 export default function ChangePassword() {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
-  const insets = useSafeAreaInsets();
+  const tooShort = newPassword.length > 0 && newPassword.length < 6;
+  const mismatch = confirmPassword.length > 0 && confirmPassword !== newPassword;
+  const valid = oldPassword && newPassword.length >= 6 && confirmPassword === newPassword;
+
   return (
-    <View
-      style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
-      className="flex-1 bg-background px-5"
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}
+      keyboardShouldPersistTaps="handled"
     >
-      <OldPasswordEntry
-        oldPassword={oldPassword}
-        setOldPassword={setOldPassword}
+      <Text className="text-[15px] leading-[22px] text-muted mb-6">
+        You'll stay logged in on this phone. Other devices will need the new password.
+      </Text>
+
+      <TextField
+        label="Current password"
+        secure
+        value={oldPassword}
+        onChangeText={setOldPassword}
+        autoComplete="current-password"
+        textContentType="password"
       />
-      <NewPasswordEntry
-        newPassword={newPassword}
-        setNewPassword={setNewPassword}
+      <TextField
+        label="New password"
+        secure
+        hint="At least 6 characters"
+        error={tooShort ? "Use at least 6 characters." : undefined}
+        value={newPassword}
+        onChangeText={setNewPassword}
+        autoComplete="new-password"
+        textContentType="newPassword"
       />
-    </View>
+      <TextField
+        label="Confirm new password"
+        secure
+        error={mismatch ? "Passwords don't match." : undefined}
+        value={confirmPassword}
+        onChangeText={setConfirmPassword}
+        autoComplete="new-password"
+        textContentType="newPassword"
+      />
+
+      {/* shortcut: no change-password endpoint yet, so the button does nothing until the API exists. */}
+      <CustomButton className="mt-2" title="Change password" onPress={() => {}} disabled={!valid} />
+    </ScrollView>
   );
 }
-
-const OldPasswordEntry = ({ oldPassword, setOldPassword }) => {
-  const [showPassword, setShowPassword] = useState(false);
-  return (
-    <View className="flex-row items-center gap-3">
-      <View className="mb-3 w-full ">
-        <Text className="text-lg font-medium mb-2">Enter Old Password</Text>
-        <TextInput
-          secureTextEntry={!showPassword}
-          className="border border-white tracking-wider w-full rounded-xl px-4 py-2 text-base bg-white text-black h-[55px]"
-          placeholder="Enter New Password"
-          placeholderTextColor="#999"
-          value={oldPassword}
-          onChangeText={setOldPassword}
-        />
-        <TouchableOpacity
-          onPress={() => setShowPassword(!showPassword)}
-          className="absolute right-5 bottom-5"
-        >
-          {showPassword ? (
-            <Ionicons name="eye-off-outline" size={24} color="#999" />
-          ) : (
-            <Ionicons name="eye-outline" size={24} color="#999" />
-          )}
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-};
-
-const NewPasswordEntry = ({ newPassword, setNewPassword }) => {
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  return (
-    <View className="flex-col items-center gap-3">
-      <View className="mb-3 w-full ">
-        <Text className="text-lg font-medium mb-2">Enter New Password</Text>
-        <TextInput
-          secureTextEntry={!showPassword}
-          className="border border-white tracking-wider w-full rounded-xl px-4 py-2 text-base bg-white text-black h-[55px]"
-          placeholder="Enter New Password"
-          placeholderTextColor="#999"
-          value={newPassword}
-          onChangeText={setNewPassword}
-        />
-        <TouchableOpacity
-          onPress={() => setShowPassword(!showPassword)}
-          className="absolute right-5 bottom-5"
-        >
-          {showPassword ? (
-            <Ionicons name="eye-off-outline" size={24} color="#999" />
-          ) : (
-            <Ionicons name="eye-outline" size={24} color="#999" />
-          )}
-        </TouchableOpacity>
-      </View>
-      <View className="mb-3 w-full ">
-        <Text className="text-lg font-medium mb-2">Confirm Password</Text>
-        <TextInput
-          secureTextEntry={!showConfirmPassword}
-          className="border border-white tracking-wider w-full rounded-xl px-4 py-2 text-base bg-white text-black h-[55px]"
-          placeholder="Enter Your Password"
-          placeholderTextColor="#999"
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-        />
-        <TouchableOpacity
-          onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-          className="absolute right-5 bottom-5"
-        >
-          {showConfirmPassword ? (
-            <Ionicons name="eye-off-outline" size={24} color="#999" />
-          ) : (
-            <Ionicons name="eye-outline" size={24} color="#999" />
-          )}
-        </TouchableOpacity>
-      </View>
-      <CustomButton
-        variant="primary"
-        className="mt-5 w-full"
-        title={"Change Password"}
-        onPress={() => {}}
-        disabled={newPassword === ""}
-      />
-    </View>
-  );
-};

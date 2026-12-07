@@ -1,7 +1,7 @@
 import DropDownPicker from "react-native-dropdown-picker";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
+import { colors } from "../../constant/theme";
 
 export default function Dropdown({
   data,
@@ -52,98 +52,63 @@ export default function Dropdown({
       arrowIconStyle={styles.arrowIcon}
       tickIconStyle={styles.tickIcon}
       zIndex={zIndex}
-      disabledStyle={{
-        opacity: 0.4,
-        borderColor: "grey",
-      }}
+      disabledStyle={{ opacity: 0.45 }}
       zIndexInverse={3000}
-      badgeColors="#E6F2FF"
-      badgeDotColors={[
-        "#1bdb0d",
-        "#00b4d8",
-        "#ed4a18",
-        "#4a4a48",
-        "#8ac926",
-        "#1648de",
-        "#e9c46a",
-      ]}
+      badgeColors={colors.primaryWash}
+      badgeTextStyle={{ color: colors.primary, fontWeight: "600" }}
+      badgeDotColors={[colors.primary]}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  // Main dropdown button styling
   dropdown: {
-    borderColor: "white",
+    borderColor: colors.rule,
     borderWidth: 1,
-    borderRadius: 12,
-    backgroundColor: "white",
+    borderRadius: 14,
+    backgroundColor: colors.card,
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    minHeight: 55,
+    minHeight: 52,
   },
-
-  // Dropdown container (the list that appears)
   dropdownContainer: {
-    borderColor: "white",
+    borderColor: colors.rule,
     borderWidth: 1,
-    borderRadius: 12,
-    backgroundColor: "white",
+    borderRadius: 14,
+    backgroundColor: colors.card,
     maxHeight: 300,
-    marginTop: 2,
+    marginTop: 4,
   },
-
-  // Selected text styling
   dropdownText: {
-    fontSize: 14,
-    color: "black",
-    fontWeight: "400",
+    fontSize: 16,
+    color: colors.ink,
   },
-
-  // Placeholder text styling
   placeholder: {
-    fontSize: 14,
-    color: "#999",
-    fontWeight: "400",
+    fontSize: 16,
+    color: colors.faint,
   },
-
-  // Individual list item container
   listItemContainer: {
-    paddingHorizontal: 10,
-    // borderBottomWidth: 0.5,
-    borderBottomColor: "#e0e0e0",
+    paddingHorizontal: 16,
+    height: 48,
   },
-
-  // Individual list item text
   listItemLabel: {
     fontSize: 16,
-    color: "black",
-    fontWeight: "400",
+    color: colors.ink,
   },
-
-  // Selected item container (highlighted)
   selectedItemContainer: {
-    backgroundColor: "#f0f0f0",
+    backgroundColor: colors.primaryWash,
   },
-
-  // Selected item text
   selectedItemLabel: {
-    fontSize: 16,
-    color: "black",
+    color: colors.primary,
     fontWeight: "600",
   },
-
-  // Arrow icon styling
   arrowIcon: {
-    width: 20,
-    height: 20,
-    tintColor: "#666",
+    width: 18,
+    height: 18,
+    tintColor: colors.muted,
   },
-
-  // Tick icon styling (for selected items)
   tickIcon: {
-    width: 20,
-    height: 20,
-    tintColor: "#007AFF",
+    width: 18,
+    height: 18,
+    tintColor: colors.primary,
   },
 });

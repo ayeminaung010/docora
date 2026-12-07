@@ -1,15 +1,30 @@
-import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Doctor from "../../assets/icon/doctor.svg";
 import Health from "../../assets/icon/health.svg";
-import Icon from "../../assets/icon/person.svg";
 import CustomButton from "../../components/Buttons/CustomButton";
-import { useAuth } from "../../components/Providers/AuthProvider";
+import { colors } from "../../constant/theme";
+
+const roles = [
+  {
+    value: "Patient",
+    title: "I'm a patient",
+    body: "Find doctors, book visits and keep your health details in one place.",
+    Icon: Health,
+  },
+  {
+    value: "Doctor",
+    title: "I'm a doctor",
+    body: "Offer consultations, manage your schedule and write visit notes.",
+    Icon: Doctor,
+  },
+];
 
 export default function RoleSelector({ navigation }) {
   const [role, setRole] = useState("");
-  const isSelected = role !== "";
+  const insets = useSafeAreaInsets();
 
   function navigateNext() {
     if (role === "Doctor") {
@@ -20,73 +35,55 @@ export default function RoleSelector({ navigation }) {
   }
 
   return (
-    <View className="flex-1 justify-center items-center p-5 bg-background">
-      <Icon width={100} height={70} color={"#023E8A"} />
-      <Text className="text-2xl font-bold mt-2 mb-3">
-        Tell Us About Yourself
+    <View style={{ paddingTop: insets.top + 32, paddingBottom: insets.bottom + 12 }} className="flex-1 bg-background px-5">
+      <Text accessibilityRole="header" className="font-display text-[32px] leading-[38px] text-ink">
+        How will you use Docora?
       </Text>
-      <Text className="text-md text-center text-gray-600 mb-3">
-        Select your role to personalize your experience and connect you with the
-        right features.
-      </Text>
-      <TouchableOpacity>
-        <View
-          onPress={() => setRole("Doctor")}
-          className={`w-full mt-2 flex-row p-3 gap-2 items-center rounded-xl bg-white active:bg-gray-100 ${
-            role === "Doctor" ? "border-2 border-blue-500" : ""
-          }`}
-        >
-          <View>
-            <Doctor width={45} height={40} color={"#023E8A"} />
-          </View>
-          <View className="flex-shrink p-3 gap-1">
-            <Text className="text-xl font-bold">I'm a doctor</Text>
-            <Text className="text-gray-500 font-normal">
-              Provide medical consultations, manage patient records, and offer
-              professional healthcare services.
-            </Text>
-          </View>
-        </View>
-      </TouchableOpacity>
-      <TouchableOpacity>
-        <View
-          onPress={() => setRole("Patient")}
-          className={`w-full mt-4 flex-row p-3 gap-2 items-center rounded-xl bg-white active:bg-gray-100 border-2 border-solid ${
-            role === "Patient" ? "border-green-500" : "border-transparent"
-          }`}
-        >
-          <View>
-            <Health width={45} height={40} color={"#00C32D"} />
-          </View>
-          <View className="flex-shrink p-3 gap-1">
-            <Text className="text-xl font-bold">I'm a patient</Text>
-            <Text className="text-gray-500 font-normal">
-              Book appointments, track your health, access medical records, and
-              connect with healthcare providers.
-            </Text>
-          </View>
-        </View>
-      </TouchableOpacity>
-      <View className="my-3 flex-row gap-2 px-2 py-1 items-start border border-[#FFAC1C] rounded-xl bg-[#FCF5E2]">
-        <View className="pt-3">
-          <FontAwesome5 name="info-circle" size={24} color="#CC5500" />
-        </View>
-        <View className="flex-shrink p-1 gap-0">
-          <Text className="text-lg text-[#CC5500] font-bold">
-            Role Verification
-          </Text>
-          <Text className="text-[#CC5500] font-normal">
-            Doctors will need to verify their credentials in the next step for
-            account approval.
-          </Text>
-        </View>
+      <Text className="text-base leading-6 text-muted mt-2 mb-7">We'll set up the app around your answer.</Text>
+
+      <View className="gap-3" accessibilityRole="radiogroup">
+        {roles.map(({ value, title, body, Icon }) => {
+          const selected = role === value;
+          return (
+            <Pressable
+              key={value}
+              onPress={() => setRole(value)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              className={`flex-row items-start gap-4 p-4 rounded-[20px] border-2 ${
+                selected ? "bg-primary-wash border-primary" : "bg-card border-transparent"
+              }`}
+            >
+              <View className={`w-12 h-12 rounded-2xl items-center justify-center ${selected ? "bg-card" : "bg-background"}`}>
+                <Icon width={26} height={26} color={colors.primary} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-[17px] font-semibold text-ink">{title}</Text>
+                <Text className="text-[15px] leading-[21px] text-muted mt-1">{body}</Text>
+              </View>
+              <View
+                className={`w-5 h-5 mt-0.5 rounded-full border-2 items-center justify-center ${
+                  selected ? "border-primary" : "border-rule"
+                }`}
+              >
+                {selected && <View className="w-2.5 h-2.5 rounded-full bg-primary" />}
+              </View>
+            </Pressable>
+          );
+        })}
       </View>
-      <CustomButton
-        title="Continue"
-        variant="primary"
-        disabled={!isSelected}
-        onPress={() => navigateNext()}
-      />
+
+      {role === "Doctor" && (
+        <View className="flex-row items-start gap-2.5 mt-4 px-4 py-3 rounded-[14px] bg-warn-wash">
+          <Ionicons name="information-circle" size={18} color={colors.warn} style={{ marginTop: 1 }} />
+          <Text className="flex-1 text-[15px] leading-[21px] text-warn">
+            Next, you'll upload your medical license. We review it before you can take consultations.
+          </Text>
+        </View>
+      )}
+
+      <View className="flex-1" />
+      <CustomButton title="Continue" disabled={!role} onPress={navigateNext} />
     </View>
   );
 }
