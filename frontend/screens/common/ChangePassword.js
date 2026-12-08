@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { ScrollView, Text } from "react-native";
+import { Alert, ScrollView, Text } from "react-native";
+import { useChangePassword } from "../../api/hooks/useAuthenticate";
 import CustomButton from "../../components/Buttons/CustomButton";
 import TextField from "../../components/Form/TextField";
 import { useI18n } from "../../i18n";
 
-export default function ChangePassword() {
+export default function ChangePassword({ navigation }) {
   const { t } = useI18n();
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -13,6 +14,19 @@ export default function ChangePassword() {
   const tooShort = newPassword.length > 0 && newPassword.length < 6;
   const mismatch = confirmPassword.length > 0 && confirmPassword !== newPassword;
   const valid = oldPassword && newPassword.length >= 6 && confirmPassword === newPassword;
+  const { mutate: changePassword, isPending } = useChangePassword();
+
+  const submit = () =>
+    changePassword(
+      { oldPassword, newPassword },
+      {
+        onSuccess: () => {
+          Alert.alert(t("Password changed"));
+          navigation.goBack();
+        },
+        onError: (error) => Alert.alert(t("Couldn't change your password"), error?.response?.data?.message || t("Try again.")),
+      }
+    );
 
   return (
     <ScrollView
@@ -52,8 +66,7 @@ export default function ChangePassword() {
         textContentType="newPassword"
       />
 
-      {/* shortcut: no change-password endpoint yet, so the button does nothing until the API exists. */}
-      <CustomButton className="mt-2" title="Change password" onPress={() => {}} disabled={!valid} />
+      <CustomButton className="mt-2" title="Change password" onPress={submit} disabled={!valid || isPending} />
     </ScrollView>
   );
 }

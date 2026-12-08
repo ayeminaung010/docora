@@ -8,6 +8,7 @@ import {
 } from "../controllers/consultations.controller";
 import {
   filterBySpecialty,
+  getDoctorReviews,
   getPopularDoctors,
   getProfilePatient,
   giveDoctorReview,
@@ -29,8 +30,9 @@ router.get("/popularDoctors", getPopularDoctors);
 router.get("/search/doctors/name", searchDoctorsByName);
 router.get("/search/:specialty/name", searchDoctorsByNameAndSpecialty);
 router.get("/search/:specialty", filterBySpecialty);
-router.get("/doctor/:id", viewDoctorProfile);
+router.get("/doctorProfile/:id", viewDoctorProfile);
 router.post("/doctorReview", giveDoctorReview);
+router.get("/review/:doctorId", getDoctorReviews);
 // for home page
 
 // for appointment page

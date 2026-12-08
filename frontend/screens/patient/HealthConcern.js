@@ -1,6 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as DocumentPicker from "expo-document-picker";
 import { useState } from "react";
+import { useCreateConsultation } from "../../api/hooks/useConsultations";
+import { useAuth } from "../../components/Providers/AuthProvider";
+import { getFileURL, uploadFile } from "../../utils/fileUpload";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import Avatar from "../../components/UI/Avatar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,6 +18,8 @@ import { convertApiTimeToDisplayTime, formatTimeRange } from "../../utils/helper
 import { useI18n } from "../../i18n";
 
 const MAX_FILES = 3;
+// consultationChannels ids -> the channel names appointment cards understand
+const channelTypes = { 1: "Call", 2: "Video", 3: "Chat" };
 
 const duration = [
   { label: "1–3 days", value: "1-3 Days" },
@@ -38,6 +43,36 @@ export default function HealthConcern({ navigation, route }) {
   const Icon = specialtyIconMap[doctor?.specialty];
   const start = convertApiTimeToDisplayTime(bookingDetails?.time);
   const isHealthFormValid = symptom.trim() !== "" && durationValue !== "";
+  const { user } = useAuth();
+  const { mutateAsync: createConsultation } = useCreateConsultation();
+  const [isBooking, setIsBooking] = useState(false);
+
+  const confirmBooking = async () => {
+    setIsBooking(true);
+    try {
+      const attachments = [];
+      for (const file of photoSymptom) {
+        const uploaded = await uploadFile(user?._id, file);
+        const url = uploaded && (await getFileURL(uploaded.path));
+        if (url) attachments.push(url);
+      }
+      await createConsultation({
+        doctorId: doctor?._id,
+        startTime: bookingDetails?.time,
+        consultationType: channelTypes[channel?.id] || "Video",
+        symptoms: symptom.trim(),
+        duration: durationValue,
+        currentMedications: medications,
+        attachments,
+      });
+      Alert.alert(t("Booking confirmed"));
+      navigation.navigate("BottomTabs", { role: "patient" });
+    } catch (error) {
+      Alert.alert(t("Couldn't book this time"), error?.response?.data?.message || t("Try again."));
+    } finally {
+      setIsBooking(false);
+    }
+  };
 
   const pickFile = async () => {
     try {
@@ -192,8 +227,8 @@ export default function HealthConcern({ navigation, route }) {
       <View style={{ paddingBottom: insets.bottom + 8 }} className="px-5 pt-3 border-t border-rule bg-background">
         <CustomButton
           title="Confirm booking"
-          disabled={!isHealthFormValid}
-          onPress={() => navigation.navigate("BottomTabs", { role: "patient" })}
+          disabled={!isHealthFormValid || isBooking}
+          onPress={confirmBooking}
         />
       </View>
     </View>

@@ -2,41 +2,32 @@ import { specialtyIconMap } from "../../constant/data/doctorDetails";
 import { colors } from "../../constant/theme";
 import AppointmentSlip from "./AppointmentSlip";
 
-export default function AppointmentPCard({
-  drProfile,
-  drName,
-  specialty,
-  date,
-  time,
-  channelType,
-  mode,
-  status,
-  navigation,
-}) {
-  const Icon = specialtyIconMap[specialty];
+// item: a consultation mapped by toAppointment (api/hooks/useConsultations).
+export default function AppointmentPCard({ item, navigation, onCancel }) {
+  const doctor = item.person;
+  const Icon = specialtyIconMap[doctor?.specialty];
 
   const handlePrimary = () => {
-    if (mode === "past" && status === "completed") {
-      navigation.navigate("ViewConsultationNote");
-    } else if (mode === "past" && status === "missed") {
-      navigation.navigate("TimeSlotSelector", {
-        drProfile: { drProfile, drName, specialty, date, time, channelType },
-      });
+    if (item.status === "completed") {
+      navigation.navigate("ViewConsultationNote", { consultationId: item.id });
+    } else if (item.status === "missed") {
+      navigation.navigate("TimeSlotSelector", { doctorId: item.doctorId, doctor });
     }
   };
 
   return (
     <AppointmentSlip
-      photo={drProfile}
-      name={drName}
-      detail={specialty}
+      photo={item.photo || require("../../assets/profile/profile_m.png")}
+      name={doctor?.name}
+      detail={doctor?.specialty}
       detailIcon={Icon ? <Icon width={14} height={14} color={colors.muted} /> : null}
-      date={date}
-      time={time}
-      channelType={channelType}
-      mode={mode}
-      status={status}
+      date={item.date}
+      time={item.time}
+      channelType={item.channelType}
+      mode={item.mode}
+      status={item.status}
       onPrimary={handlePrimary}
+      onCancel={() => onCancel(item.id)}
     />
   );
 }

@@ -138,7 +138,7 @@ export default function SearchDoctor({ navigation, route }) {
             </Text>
             {doctors.map((raw, idx) => {
               const item = normalizeDoctor(raw, idx);
-              return <PopularDoctorsCard key={item?._id || idx} item={item} doctorId={item?._id} />;
+              return <PopularDoctorsCard key={item?._id || idx} item={item} />;
             })}
           </>
         ) : term ? (

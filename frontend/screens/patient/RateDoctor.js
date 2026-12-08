@@ -1,19 +1,20 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { useGiveReview } from "../../api/hooks/useConsultations";
 import Avatar from "../../components/UI/Avatar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CustomButton from "../../components/Buttons/CustomButton";
 import TextField from "../../components/Form/TextField";
 import Chip from "../../components/UI/Chip";
 import RatingStar from "../../components/UI/RatingStar";
-import { Cardiologist } from "../../constant/data/doctorDetails";
+import { specialtyIconMap } from "../../constant/data/doctorDetails";
 import { useI18n } from "../../i18n";
 
 const wentWell = ["Good listener", "Explained clearly", "On time", "Helpful advice"];
 const couldImprove = ["Felt rushed", "Unclear instructions", "Started late"];
 const ratingWords = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
 
-export default function RateDoctor() {
+export default function RateDoctor({ navigation, route }) {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const [rating, setRating] = useState(0);
@@ -23,9 +24,21 @@ export default function RateDoctor() {
   const toggleTag = (tag) =>
     setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((x) => x !== tag) : [...prev, tag]));
 
-  const ratingHandler = () => {
-    console.log("rating", { rating, publicReview, selectedTags });
-  };
+  const { consultationId, doctor } = route?.params || {};
+  const Icon = specialtyIconMap[doctor?.specialty];
+  const { mutate: giveReview, isPending } = useGiveReview();
+
+  const ratingHandler = () =>
+    giveReview(
+      { consultationId, rating, comment: publicReview.trim(), reviewTags: selectedTags },
+      {
+        onSuccess: () => {
+          Alert.alert(t("Thanks for rating"));
+          navigation.goBack();
+        },
+        onError: (error) => Alert.alert(t("Couldn't send your rating"), error?.response?.data?.message || t("Try again.")),
+      }
+    );
 
   return (
     <KeyboardAvoidingView
@@ -41,12 +54,12 @@ export default function RateDoctor() {
         showsVerticalScrollIndicator={false}
       >
         <View className="flex-row items-center gap-3.5">
-          <Avatar source={require("../../assets/profile/profile_m.png")} size={56} radius={16} />
+          <Avatar source={doctor?.profileUrl ? { uri: doctor.profileUrl } : require("../../assets/profile/profile_m.png")} size={56} radius={16} />
           <View>
-            <Text className="text-[17px] font-semibold text-ink">{t("Dr. Ethan Carter")}</Text>
+            <Text className="text-[17px] font-semibold text-ink">{t("Dr. {name}", { name: doctor?.name })}</Text>
             <View className="flex-row items-center gap-1.5 mt-0.5">
-              <Cardiologist width={14} height={14} />
-              <Text className="text-sm text-muted">{t("Cardiologist")}</Text>
+              {Icon ? <Icon width={14} height={14} /> : null}
+              <Text className="text-sm text-muted">{t(doctor?.specialty)}</Text>
             </View>
           </View>
         </View>
@@ -55,7 +68,7 @@ export default function RateDoctor() {
           {t("How did it go?")}
         </Text>
         <Text className="text-[15px] leading-[22px] text-muted mt-1.5">
-          {t("Your rating helps Dr. Carter and helps other patients choose.")}
+          {t("Your rating helps Dr. {name} and helps other patients choose.", { name: doctor?.name })}
         </Text>
 
         <View className="bg-card rounded-[20px] items-center py-6 mt-5">
@@ -91,7 +104,7 @@ export default function RateDoctor() {
       </ScrollView>
 
       <View style={{ paddingBottom: insets.bottom + 8 }} className="px-5 pt-3 border-t border-rule bg-background">
-        <CustomButton title="Submit rating" disabled={!rating} onPress={ratingHandler} />
+        <CustomButton title="Submit rating" disabled={!rating || !consultationId || isPending} onPress={ratingHandler} />
       </View>
     </KeyboardAvoidingView>
   );

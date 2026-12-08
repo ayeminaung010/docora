@@ -7,7 +7,7 @@ import { ConsultationService } from "../../../services/consultation.service";
 export const viewConsultationDetails = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
     const { id } = req.params;
-    const result = await ConsultationService.viewConsultationDetails(id);
+    const result = await ConsultationService.viewConsultationDetails(id, req.user!.userId);
     return res
       .status(200)
       .json(new ApiResponse(200, result, "Consultation details retrieved successfully"));
@@ -45,7 +45,7 @@ export const createConsultation = asyncHandler(
 export const endConsultation = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
     const { id } = req.params;
-    const result = await ConsultationService.endConsultation(id);
+    const result = await ConsultationService.endConsultation(id, req.user!.userId);
     return res
       .status(200)
       .json(new ApiResponse(200, result, "Consultation ended successfully"));
@@ -55,8 +55,8 @@ export const endConsultation = asyncHandler(
 export const cancelConsultation = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
     const { id } = req.params;
-    const userId = req.user?.userId;
-    const { cancellationReason, cancellationType } = req.body;
+    const userId = req.user!.userId;
+    const { cancellationReason, cancellationType } = req.body || {};
     const result = await ConsultationService.cancelConsultation(id, userId, {
       cancellationReason,
       cancellationType,
@@ -72,6 +72,7 @@ export const addNoteToConsultation = asyncHandler(
     const { id } = req.params;
     const result = await ConsultationService.addNoteToConsultation(
       id,
+      req.user!.userId,
       req.body
     );
     return res
@@ -83,7 +84,7 @@ export const addNoteToConsultation = asyncHandler(
 export const viewConsultationNote = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
     const { id } = req.params;
-    const result = await ConsultationService.viewConsultationNote(id);
+    const result = await ConsultationService.viewConsultationNote(id, req.user!.userId);
     return res
       .status(200)
       .json(new ApiResponse(200, result, "Consultation note retrieved successfully"));

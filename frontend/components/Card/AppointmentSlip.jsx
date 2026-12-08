@@ -25,6 +25,7 @@ const badgeStyles = {
   Ready: ["bg-success-wash", "text-success"],
   Completed: ["bg-success-wash", "text-success"],
   Missed: ["bg-warn-wash", "text-warn"],
+  Cancelled: ["bg-rule/40", "text-muted"],
 };
 
 const channelLabels = { Chat: "Chat consultation", Video: "Video consultation", Call: "Call consultation" };
@@ -66,6 +67,7 @@ export default function AppointmentSlip({
   status,
   onPrimary,
   onCancel,
+  missedAction,
 }) {
   const { t } = useI18n();
   const ready = getReadyTime(date, time, 5);
@@ -76,6 +78,7 @@ export default function AppointmentSlip({
   let badge = null;
   if (ready) badge = "Ready";
   else if (mode === "past" && status === "missed") badge = "Missed";
+  else if (status === "cancelled") badge = "Cancelled";
   else if (isSessionEnd(date, time) && status === "completed") badge = "Completed";
 
   let primary = null;
@@ -89,7 +92,7 @@ export default function AppointmentSlip({
   } else if (status === "completed") {
     primary = { title: "View notes", icon: renderChannelIcon("Completed", colors.ink) };
   } else if (status === "missed" && onPrimary) {
-    primary = { title: "Reschedule", icon: <Ionicons name="refresh" size={16} color={colors.ink} /> };
+    primary = missedAction || { title: "Reschedule", icon: <Ionicons name="refresh" size={16} color={colors.ink} /> };
   }
 
   const stubTone = ready ? "bg-primary" : mode === "past" ? "bg-rule/40" : "bg-primary-wash";

@@ -15,8 +15,9 @@ const reviewSchema = new Schema<IReview>({
     consultationId: {
         type: Schema.Types.ObjectId,
         ref: "Consultation",
-        // required: true,
+        // one review per consultation; sparse so reviews without one don't collide on null
         unique: true,
+        sparse: true,
     },
     patientId: {
       type: Schema.Types.ObjectId,
@@ -25,7 +26,7 @@ const reviewSchema = new Schema<IReview>({
     },
     doctorId: {
         type: Schema.Types.ObjectId,
-        ref: "Doctor",
+        ref: "User",
         required: true,
     },
     rating: {

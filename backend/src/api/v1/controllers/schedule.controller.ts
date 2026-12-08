@@ -7,22 +7,15 @@ import { ApiResponse } from "../../../utils/ApiResponse";
 
 export const viewScheduleDoctor = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
-    // const doctorId = req.user?.id;
     const { doctorId } = req.params;
-    console.log("Doctor ID:", doctorId);
 
     if (!doctorId) {
       return res.status(400).json(new ApiError(400, "Doctor ID is required"));
     }
 
     //go to service and fetch schedule
+    // An empty list is a valid answer: the app shows "No open days yet".
     const allSchedules = await ScheduleService.getDoctorSchedule(doctorId);
-
-    if (!allSchedules || allSchedules.length === 0) {
-      return res
-        .status(404)
-        .json(new ApiError(404, "No schedule found for this doctor"));
-    }
     return res
       .status(200)
       .json(
@@ -33,7 +26,7 @@ export const viewScheduleDoctor = asyncHandler(
 
 export const createSchedule = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
-    const doctorId = req.user?.id;
+    const doctorId = req.user?.userId;
     const scheduleData = req.body;
 
     if (!doctorId || !scheduleData) {

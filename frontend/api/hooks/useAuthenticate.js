@@ -131,3 +131,10 @@ export const useResetPassword = () => {
   });
 };
 
+
+const changePassword = async ({ oldPassword, newPassword }) => {
+  const { data } = await axiosInstance.patch(API_ENDPOINTS.auth.changePassword, { oldPassword, newPassword });
+  return data;
+};
+
+export const useChangePassword = () => useMutation({ mutationFn: changePassword });

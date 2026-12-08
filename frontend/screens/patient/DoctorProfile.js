@@ -79,7 +79,7 @@ export default function DoctorProfile({ navigation, route }) {
         </View>
 
         <Pressable
-          onPress={() => navigation.navigate("DoctorReview")}
+          onPress={() => navigation.navigate("DoctorReview", { doctorId, doctor })}
           accessibilityRole="link"
           className="flex-row items-center gap-2 self-start mt-4 px-3 h-9 rounded-[10px] bg-card active:opacity-70"
         >

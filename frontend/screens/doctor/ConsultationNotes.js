@@ -1,5 +1,6 @@
 import React from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { useAddConsultationNote } from "../../api/hooks/useConsultations";
 import Avatar from "../../components/UI/Avatar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CustomButton from "../../components/Buttons/CustomButton";
@@ -7,7 +8,7 @@ import MedicationInput from "../../components/Form/MedicationInput";
 import TextField from "../../components/Form/TextField";
 import { useI18n } from "../../i18n";
 
-export default function ConsultationNotes({ navigation }) {
+export default function ConsultationNotes({ navigation, route }) {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const [diagnosis, setDiagnosis] = React.useState([]);
@@ -15,7 +16,24 @@ export default function ConsultationNotes({ navigation }) {
   const [advice, setAdvice] = React.useState("");
   const [medicationRadioValue, setMedicationRadioValue] = React.useState("No");
 
-  const shouldDisableConfirm = note.trim() === "" || (medicationRadioValue === "Yes" && diagnosis.length === 0);
+  const appointment = route?.params?.appointment;
+  const patient = appointment?.person;
+  const { mutate: saveNote, isPending } = useAddConsultationNote();
+
+  const shouldDisableConfirm =
+    isPending || !appointment || note.trim() === "" || (medicationRadioValue === "Yes" && diagnosis.length === 0);
+
+  const saveHandler = () =>
+    saveNote(
+      { id: appointment.id, notes: note.trim(), advice: advice.trim(), medications: diagnosis },
+      {
+        onSuccess: () => {
+          Alert.alert(t("Notes saved"));
+          navigation.navigate("BottomTabs", { role: "doctor" });
+        },
+        onError: (error) => Alert.alert(t("Couldn't save the notes"), error?.response?.data?.message || t("Try again.")),
+      }
+    );
 
   return (
     <KeyboardAvoidingView
@@ -31,10 +49,12 @@ export default function ConsultationNotes({ navigation }) {
         showsVerticalScrollIndicator={false}
       >
         <View className="flex-row items-center gap-3.5 bg-card rounded-[20px] p-4">
-          <Avatar source={require("../../assets/profile/patient_f.png")} size={48} radius={16} />
+          <Avatar source={appointment?.photo || require("../../assets/profile/patient_f.png")} size={48} radius={16} />
           <View className="flex-1">
-            <Text className="text-[17px] font-semibold text-ink">Sarah James</Text>
-            <Text className="text-sm text-muted mt-0.5">{t("{age} years, {gender}", { age: 28, gender: t("Female") })}</Text>
+            <Text className="text-[17px] font-semibold text-ink">{patient?.name}</Text>
+            <Text className="text-sm text-muted mt-0.5">
+              {t("{age} years, {gender}", { age: patient?.age ?? "–", gender: t(patient?.gender) })}
+            </Text>
           </View>
         </View>
 
@@ -75,7 +95,7 @@ export default function ConsultationNotes({ navigation }) {
         <CustomButton
           title="Save notes"
           disabled={shouldDisableConfirm}
-          onPress={() => navigation.navigate("BottomTabs", { role: "doctor" })}
+          onPress={saveHandler}
         />
       </View>
     </KeyboardAvoidingView>

@@ -1,7 +1,10 @@
 import { Document, model, Schema, Types } from "mongoose";
 
+// The app sends { name, amount, times }; older seed data has plain strings.
+export type Medication = string | { name: string; amount?: string; times?: string };
+
 export interface INote extends Types.Subdocument {
-  medications?: string[];
+  medications?: Medication[];
   notes?: string;
   advice?: string;
   createdAt: Date;
@@ -10,7 +13,7 @@ export interface INote extends Types.Subdocument {
 export interface IHealthConcerns extends Types.Subdocument {
   symptoms: string;
   duration: string;
-  medications: string[];
+  medications: Medication[];
   attachments: string[];
 }
 
@@ -38,7 +41,7 @@ const consultationSchema = new Schema<IConsultation>(
   {
     patientId: {
       type: Schema.Types.ObjectId,
-      ref: "Patient",
+      ref: "User",
       required: true,
     },
     scheduleId: {
@@ -48,7 +51,7 @@ const consultationSchema = new Schema<IConsultation>(
     },
     doctorId: {
       type: Schema.Types.ObjectId,
-      ref: "Doctor",
+      ref: "User",
       required: true,
     },
     startTime: {
@@ -85,7 +88,7 @@ const consultationSchema = new Schema<IConsultation>(
       trim: true,
     },
     consultNotes: {
-      medications: [String],
+      medications: [Schema.Types.Mixed],
       notes: String,
       advice: String,
       createdAt: {
@@ -96,7 +99,7 @@ const consultationSchema = new Schema<IConsultation>(
     healthConcerns: {
       symptoms: String,
       duration: String,
-      medications: [String],
+      medications: [Schema.Types.Mixed],
       attachments: [String],
     },
     cancelConsultation: {
