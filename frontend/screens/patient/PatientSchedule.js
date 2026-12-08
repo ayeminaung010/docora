@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
-import { FlatList, Text, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AppointmentPCard from "../../components/Card/AppointmentPCard";
 import EmptyState from "../../components/UI/EmptyState";
 import SegmentedControl from "../../components/UI/SegmentedControl";
-import { appointmentForPatient } from "../../constant/data/appointment";
-import { isSessionEnd, timeSortingAscending } from "../../utils/helper";
+import { useCancelConsultation, useConsultations } from "../../api/hooks/useConsultations";
+import { useAuth } from "../../components/Providers/AuthProvider";
+import { colors } from "../../constant/theme";
 import { useI18n } from "../../i18n";
 
 const modes = [
@@ -17,15 +18,9 @@ export default function PatientSchedule({ navigation }) {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const [mode, setMode] = useState("upcoming");
-
-  const appointments = useMemo(
-    () =>
-      timeSortingAscending(
-        appointmentForPatient.map((a) => ({ ...a, mode: isSessionEnd(a.date, a.time) ? "past" : "upcoming" }))
-      ),
-    []
-  );
-  const visible = useMemo(() => appointments.filter((a) => a.mode === mode), [appointments, mode]);
+  const { user } = useAuth();
+  const { data: visible = [], isLoading, isError, isRefetching, refetch } = useConsultations(user?.role, mode);
+  const askToCancel = useCancelConsultation(user?.role);
 
   return (
     <View style={{ paddingTop: insets.top + 12 }} className="flex-1 bg-background px-5">
@@ -40,21 +35,15 @@ export default function PatientSchedule({ navigation }) {
         contentContainerStyle={{ paddingBottom: 32, flexGrow: 1 }}
         data={visible}
         keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => (
-          <AppointmentPCard
-            drProfile={item.drProfile}
-            drName={item.drName}
-            specialty={item.specialty}
-            date={item.date}
-            time={item.time}
-            channelType={item.channelType}
-            mode={item.mode}
-            status={item.status}
-            navigation={navigation}
-          />
-        )}
+        refreshing={isRefetching}
+        onRefresh={refetch}
+        renderItem={({ item }) => <AppointmentPCard item={item} navigation={navigation} onCancel={askToCancel} />}
         ListEmptyComponent={
-          mode === "upcoming" ? (
+          isLoading ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : isError ? (
+            <EmptyState tone="danger" icon="cloud-offline-outline" title="Couldn't load appointments" body="Check your connection, then try again." />
+          ) : mode === "upcoming" ? (
             <EmptyState
               icon="calendar-outline"
               title="Nothing booked"

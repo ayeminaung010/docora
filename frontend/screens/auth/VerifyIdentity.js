@@ -160,7 +160,7 @@ const VerifyIdentity = ({ navigation }) => {
           clearInterval(progressInterval);
           setUploadProgress(100);
           if (uploadedData) {
-            const publicUrl = getFileURL(uploadedData.path);
+            const publicUrl = await getFileURL(uploadedData.path);
             console.log("File available at:", publicUrl);
 
             // Update state based on file type
@@ -236,8 +236,8 @@ const VerifyIdentity = ({ navigation }) => {
       issueCountry: countryValue,
       specialty: specialtyValue,
       yearsOfExperience: yearOfExperience,
-      medicalCertificate: medicalCertificateUrl?._j,
-      governmentId: governmentIdUrl?._j,
+      medicalCertificate: medicalCertificateUrl,
+      governmentId: governmentIdUrl,
     };
     console.log("form data : " ,formData);
     

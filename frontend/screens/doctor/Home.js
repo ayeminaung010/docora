@@ -3,33 +3,29 @@ import { format } from "date-fns";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import Avatar from "../../components/UI/Avatar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useCancelConsultation, useConsultations } from "../../api/hooks/useConsultations";
 import AppointmentDCard from "../../components/Card/AppointmentDCard";
 import { useAuth } from "../../components/Providers/AuthProvider";
 import { colors } from "../../constant/theme";
 import { t, useI18n } from "../../i18n";
 
-// shortcut: sample day until the doctor appointments endpoint is wired in.
-const today = [
-  { time: "9:00 AM", name: "Sarah James", reason: "General consultation", state: "done" },
-  { time: "10:30 AM", name: "William Carter", reason: "Follow-up", state: "done" },
-  { time: "4:30 PM", name: "Hayes Jordan", reason: "Routine check-up", state: "next" },
-  { time: "5:15 PM", name: "Priya Nair", reason: "Test results", state: "later" },
-];
+// shortcut: chat has no backend yet, so this count is a sample until chat is built.
 const chatsWaiting = 3;
+const channelLabels = { Chat: "Chat consultation", Video: "Video consultation", Call: "Call consultation" };
 
 const greeting = () => {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 };
 
-const TimelineRow = ({ item, last }) => {
+const TimelineRow = ({ item, first, last }) => {
   const done = item.state === "done";
   const next = item.state === "next";
   return (
     <View className="flex-row">
       <Text className={`w-[76px] pt-3.5 text-[15px] tabular-nums ${done ? "text-faint" : "text-ink font-semibold"}`}>{item.time}</Text>
       <View className="items-center w-5">
-        <View className={`w-px flex-1 ${item === today[0] ? "bg-transparent" : "bg-rule"}`} style={{ maxHeight: 19 }} />
+        <View className={`w-px flex-1 ${first ? "bg-transparent" : "bg-rule"}`} style={{ maxHeight: 19 }} />
         <View className={`w-2.5 h-2.5 rounded-full ${next ? "bg-primary" : done ? "bg-faint" : "border-2 border-faint bg-background"}`} />
         <View className={`w-px flex-1 ${last ? "bg-transparent" : "bg-rule"}`} />
       </View>
@@ -57,8 +53,24 @@ export default function HomeScreen({ navigation }) {
   const { t, formatDate } = useI18n();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const todayKey = format(new Date(), "yyyy-MM-dd");
+  const { data: upcoming = [] } = useConsultations(user?.role, "upcoming");
+  const { data: past = [] } = useConsultations(user?.role, "past");
+  const askToCancel = useCancelConsultation(user?.role);
+
+  // Past comes newest first, so reverse it to keep the day in clock order.
+  const next = upcoming.find((a) => a.date === todayKey);
+  const today = [
+    ...past.filter((a) => a.date === todayKey && a.status !== "cancelled").reverse(),
+    ...upcoming.filter((a) => a.date === todayKey),
+  ].map((a) => ({
+    id: a.id,
+    time: a.time,
+    name: a.person?.name,
+    reason: a.healthConcerns?.symptoms || t(channelLabels[a.channelType] || "Video consultation"),
+    state: a.mode === "past" ? "done" : a === next ? "next" : "later",
+  }));
   const left = today.filter((a) => a.state !== "done").length;
-  const next = today.find((a) => a.state === "next");
 
   return (
     <ScrollView
@@ -67,7 +79,7 @@ export default function HomeScreen({ navigation }) {
       showsVerticalScrollIndicator={false}
     >
       <View className="flex-row items-center gap-3">
-        <Avatar source={require("../../assets/profile/profile_m.png")} size={44} radius={14} />
+        <Avatar source={user?.profileUrl ? { uri: user.profileUrl } : require("../../assets/profile/profile_m.png")} size={44} radius={14} />
         <View className="flex-1">
           <Text className="text-sm text-muted">{t(greeting())}</Text>
           <Text className="text-[17px] font-semibold text-ink">{t("Dr. {name}", { name: user?.name || t("John Smith") })}</Text>
@@ -95,17 +107,7 @@ export default function HomeScreen({ navigation }) {
       {next && (
         <>
           <Text className="text-[15px] font-semibold text-ink mt-8 mb-3">{t("Up next")}</Text>
-          <AppointmentDCard
-            patientProfile={require("../../assets/profile/patient_m.png")}
-            patientName={next.name}
-            patientAge="41"
-            patientGender="Male"
-            date={format(new Date(), "yyyy-MM-dd")}
-            time={next.time}
-            channelType="Video"
-            mode="upcoming"
-            status="waiting"
-          />
+          <AppointmentDCard item={next} navigation={navigation} onCancel={askToCancel} />
         </>
       )}
 
@@ -116,7 +118,7 @@ export default function HomeScreen({ navigation }) {
         </Pressable>
       </View>
       {today.map((item, i) => (
-        <TimelineRow key={item.time} item={item} last={i === today.length - 1} />
+        <TimelineRow key={item.id} item={item} first={i === 0} last={i === today.length - 1} />
       ))}
 
       <View className="bg-card rounded-[20px] overflow-hidden mt-8">

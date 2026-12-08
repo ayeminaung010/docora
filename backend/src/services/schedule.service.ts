@@ -25,10 +25,8 @@ export class ScheduleService {
   }
 
   static async createSchedule(doctorId: string, scheduleData: any) {
-    const newSchedule = new Schedule({
-      doctorId,
-      ...scheduleData,
-    });
+    // doctorId last so a body field cannot create slots for another doctor
+    const newSchedule = new Schedule({ ...scheduleData, doctorId });
 
     await newSchedule.save();
     return newSchedule;

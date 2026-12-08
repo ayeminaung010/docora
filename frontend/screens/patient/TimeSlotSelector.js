@@ -162,7 +162,7 @@ export default function TimeSlotSelector({ route }) {
         selectedTime={selectedTime}
         selectedChannel={selectedChannel}
         setSelectedChannel={setSelectedChannel}
-        doctorProfile={doctor}
+        doctorProfile={{ ...doctor, _id: doctorId }}
       />
     </View>
   );

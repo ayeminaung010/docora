@@ -1,14 +1,14 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useMemo, useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AppointmentDCard from "../../components/Card/AppointmentDCard";
 import FilterModal from "../../components/modals/FilterModal";
 import EmptyState from "../../components/UI/EmptyState";
 import SegmentedControl from "../../components/UI/SegmentedControl";
-import { appointmentForDoctor } from "../../constant/data/appointment";
+import { useCancelConsultation, useConsultations } from "../../api/hooks/useConsultations";
+import { useAuth } from "../../components/Providers/AuthProvider";
 import { colors } from "../../constant/theme";
-import { isSessionEnd, timeSortingAscending } from "../../utils/helper";
 import { useI18n } from "../../i18n";
 
 const modes = [
@@ -16,21 +16,15 @@ const modes = [
   { label: "Past", value: "past" },
 ];
 
-export default function Schedule() {
+export default function Schedule({ navigation }) {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const [mode, setMode] = useState("upcoming");
   const [filterModalVisible, setFilterModalVisible] = useState(false);
 
-  // mode is derived from the clock, so finished visits move to Past on their own.
-  const appointments = useMemo(
-    () =>
-      timeSortingAscending(
-        appointmentForDoctor.map((a) => ({ ...a, mode: isSessionEnd(a.date, a.time) ? "past" : "upcoming" }))
-      ),
-    []
-  );
-  const visible = useMemo(() => appointments.filter((a) => a.mode === mode), [appointments, mode]);
+  const { user } = useAuth();
+  const { data: visible = [], isLoading, isError, isRefetching, refetch } = useConsultations(user?.role, mode);
+  const askToCancel = useCancelConsultation(user?.role);
 
   return (
     <View style={{ paddingTop: insets.top + 12 }} className="flex-1 bg-background px-5">
@@ -55,21 +49,15 @@ export default function Schedule() {
         contentContainerStyle={{ paddingBottom: 32, flexGrow: 1 }}
         data={visible}
         keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => (
-          <AppointmentDCard
-            patientProfile={item?.patientData?.profile}
-            patientName={item?.patientData?.name}
-            patientAge={item?.patientData?.age}
-            patientGender={item?.patientData?.gender}
-            date={item.date}
-            time={item.time}
-            channelType={item.channelType}
-            mode={item.mode}
-            status={item.status}
-          />
-        )}
+        refreshing={isRefetching}
+        onRefresh={refetch}
+        renderItem={({ item }) => <AppointmentDCard item={item} navigation={navigation} onCancel={askToCancel} />}
         ListEmptyComponent={
-          mode === "upcoming" ? (
+          isLoading ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : isError ? (
+            <EmptyState tone="danger" icon="cloud-offline-outline" title="Couldn't load appointments" body="Check your connection, then try again." />
+          ) : mode === "upcoming" ? (
             <EmptyState icon="calendar-outline" title="No visits booked" body="New bookings from patients will appear here." />
           ) : (
             <EmptyState icon="time-outline" title="No past visits" body="Finished and missed visits will show up here." />

@@ -14,12 +14,12 @@ export const verifyIdentityDoctor = asyncHandler(
         .json(new ApiResponse(400, {}, "User ID is required"));
     }
 
-    await DoctorService.verifyIdentity(userId,req.body);
+    const result = await DoctorService.verifyIdentity(userId, req.body);
 
     return res
       .status(200)
       .json(
-        new ApiResponse(200, {}, "Doctor's identity verified successfully")
+        new ApiResponse(200, result, "Doctor's identity verified successfully")
       );
   }
 );

@@ -1,14 +1,11 @@
-import dotenv from "dotenv";
+// Must be the first import: services read process.env (e.g. JWT_SECRET) when their modules load.
+import "dotenv/config";
 import app from "./app";
 import { connectDB } from "./config/database";
-// --- Load Environment Variables ---
-// This should be at the very top
-dotenv.config({
-  path: "./.env",
-});
 
 const PORT = process.env.PORT || 8000;
 
+// Listen only once the DB is up: a second app.listen on the same port crashed with EADDRINUSE.
 connectDB()
   .then(() => {
     app.listen(PORT, () => {
@@ -17,21 +14,5 @@ connectDB()
   })
   .catch((err) => {
     console.log("MONGO DB Connection failed !!! ", err);
+    process.exit(1);
   });
-
-// --- Start the Server ---
-const startServer = () => {
-  app.listen(PORT, () => {
-    console.log(`✅ Server is running on port: ${PORT}`);
-  });
-};
-
-app.use((req, res, next) => {
-    console.log("👀 Incoming:", req.method, req.url);
-    next();
-});
-
-// --- Connect to Database and Start Server ---
-// We'll wrap the server start in a database connection function
-// For now, we can just start it directly.
-startServer();

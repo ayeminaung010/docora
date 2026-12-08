@@ -189,3 +189,7 @@ export const giveDoctorReview = asyncHandler(async(req: AuthenticatedRequest, re
   
 
 });
+export const getDoctorReviews = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const reviews = await PatientService.getDoctorReviews(req.params.doctorId);
+  return res.status(200).json(new ApiResponse(200, reviews, "Reviews loaded"));
+});

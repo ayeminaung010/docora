@@ -45,6 +45,25 @@ const schedule = () =>
     };
   });
 
+// Consultations as the backend lists them; "+15 min" keeps the first one upcoming and joinable soon.
+const at = (days, minutes = 0) => {
+  const d = addDays(new Date(), days);
+  return `${format(d, "yyyy-MM-dd")}T${format(new Date(d.getTime() + minutes * 60000), "HH:mm")}:00.000Z`;
+};
+const patientSide = { name: "Maya Chen", age: 29, gender: "Female" };
+let consultations = [
+  { _id: "c1", doctorId: "doc_2", startTime: at(0, 15), consultationType: "Video", status: "PENDING", healthConcerns: { symptoms: "Sore throat" } },
+  { _id: "c2", doctorId: "doc_4", startTime: at(2), consultationType: "Chat", status: "PENDING" },
+  { _id: "c3", doctorId: "doc_1", startTime: at(-3), consultationType: "Video", status: "COMPLETED",
+    consultNotes: { notes: "Blood pressure slightly high. No other findings.", advice: "Less salt; recheck in two weeks.", medications: [{ name: "Amlodipine", amount: "5 mg", times: "Once a day" }] } },
+  { _id: "c4", doctorId: "doc_3", startTime: at(-6), consultationType: "Call", status: "PENDING" },
+];
+const withPeople = (c) => {
+  const d = doctors.find((x) => x._id === c.doctorId) || doctors[0];
+  return { ...c, patientId: "pat_1", doctorDetails: { name: d.name, specialty: d.specialty }, patientDetails: patientSide };
+};
+const isUpcoming = (c) => c.status === "PENDING" && new Date(c.startTime) > new Date(Date.now() - 15 * 60000);
+
 const ok = (data) => ({ success: true, data });
 // Same renames the backend's profile update services do.
 const fromForm = ({ phone, profile_url, yearOfExperience, ...rest } = {}) => ({
@@ -89,6 +108,36 @@ const routes = [
     return ok({ user: current });
   }],
   ["get", /^doctors\/schedule\/[^/]+$/, () => ok(schedule())],
+
+  ["get", /^(patients|doctors)\/consultations\/(upcoming|past)$/, (m) =>
+    ok(consultations.filter((c) => isUpcoming(c) === (m[2] === "upcoming")).map(withPeople))],
+  ["post", /^patients\/consultations\/booking\/([^/]+)$/, (m, body) => {
+    const c = { _id: `c${Date.now()}`, doctorId: m[1], startTime: body?.startTime, consultationType: body?.consultationType, status: "PENDING" };
+    consultations = [...consultations, c];
+    return ok(c);
+  }],
+  ["post", /^(patients|doctors)\/consultation\/cancel\/([^/]+)$/, (m) => {
+    consultations = consultations.map((c) => (c._id === m[2] ? { ...c, status: "CANCELLED" } : c));
+    return ok({});
+  }],
+  ["post", /^doctors\/consultation\/note\/create\/([^/]+)$/, (m, body) => {
+    consultations = consultations.map((c) => (c._id === m[1] ? { ...c, status: "COMPLETED", consultNotes: body } : c));
+    return ok({});
+  }],
+  ["get", /^(patients|doctors)\/consultation\/note\/([^/]+)$/, (m) => {
+    const c = withPeople(consultations.find((x) => x._id === m[2]) || consultations[2]);
+    return ok({ ...c, patient: patientSide, doctor: { _id: c.doctorId, ...c.doctorDetails } });
+  }],
+  ["get", /^patients\/review\/[^/]+$/, () => ok({
+    total: 2, averageRating: 4.5,
+    distribution: [{ stars: 5, count: 1 }, { stars: 4, count: 1 }, { stars: 3, count: 0 }, { stars: 2, count: 0 }, { stars: 1, count: 0 }],
+    reviews: [
+      { _id: "r1", rating: 5, comment: "Explained every result in plain words.", reviewTags: ["Explained clearly"], createdAt: at(-4), patientId: { name: "Maya Chen" } },
+      { _id: "r2", rating: 4, reviewTags: ["On time"], createdAt: at(-9), patientId: { name: "Tom Ng" } },
+    ],
+  })],
+  ["post", /^patients\/doctorReview$/, () => ok({})],
+  ["patch", /^auth\/changePassword$/, () => ok({})],
 ];
 
 export default async function mockAdapter(config) {

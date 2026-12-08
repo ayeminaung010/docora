@@ -206,8 +206,8 @@ export class AuthService {
       throw new ApiError(400, "Password is required");
     }
 
-    if (req.oldPassword.length < 6) {
-      throw new ApiError(400, "Password must be at least 6 characters long");
+    if (!req.newPassword || req.newPassword.length < 6) {
+      throw new ApiError(400, "New password must be at least 6 characters long");
     }
 
      const user = await User.findById(userId);
@@ -361,11 +361,7 @@ export class AuthService {
       throw new ApiError(400, `Invalid OTP. ${attemptsLeft} attempts remaining.`);
     }
 
-    const updatedUser = await User.findOneAndUpdate(
-      { email: email },
-      { $set: { verifyEmail: true } }, 
-      { new: true } 
-    );
+    await User.updateOne({ email: email.toLowerCase() }, { $set: { verifyEmail: true } });
 
     return { message: "OTP verified successfully", isValid: true };
   }

@@ -25,6 +25,7 @@ export interface UpdateProfileRequest {
   specialty?: string;
   workPlace?: string;
   graduateSchool?: string;
+  aboutText?: string;
 }
 
 export interface patientDataReponse {
@@ -41,44 +42,48 @@ export interface patientDataReponse {
   currentMedications: string[];
 }
 
+const ageFrom = (dob: Date) => {
+  const today = new Date();
+  const birth = new Date(dob);
+  let age = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+  return age;
+};
+
 export class DoctorService {
   static async verifyIdentity(
     userId: string,
     req: VerifyIdentitiyRequest
   ): Promise<any> {
-    // Check if the doctor already exists
     const existingDoctor = await Doctor.findOne({ userId });
     if (existingDoctor) {
       throw new ApiError(403, "You already submitted your identities");
     }
 
     const user = await User.findById(userId);
-
     if (!user) {
       throw new ApiError(404, "User not found");
     }
 
-    if (user.role !== "DOCTOR") {
-      user.role = "DOCTOR";
-      await user.save();
-    } //update role in user model
-
-    // Create a new doctor entry
-    const doctorDetails = {
-      userId: userId,
+    // Save the doctor record first: if it fails validation the user must not be left as a DOCTOR without one.
+    await new Doctor({
+      userId,
       medicalLicenseNo: req.medicalLicenseNo,
       issueCountry: req.issueCountry,
       specialty: req.specialty,
       yearsOfExperience: req.yearsOfExperience,
       medicalCertificate: req.medicalCertificate,
       governmentId: req.governmentId,
-      isVerified: true, // Assuming verification is successful becoz we don't have admin panel to approve yet
+      isVerified: true, // no admin panel to approve yet
       submitAt: new Date(),
-    };
+    }).save();
 
-    await new Doctor(doctorDetails).save();
+    user.role = "DOCTOR";
+    await user.save();
 
-    return true;
+    // The app replaces its session user with this, so it has the same shape as /auth/me.
+    return { user: await User.findById(userId).select("-password") };
   }
 
   static async updateProfile(
@@ -92,65 +97,47 @@ export class DoctorService {
     if (!user) {
       throw new ApiError(404, "User not found");
     }
-
     if (!doctor) {
       throw new ApiError(404, "Doctor not found");
     }
-    // Find the doctor by userId
-    if (
-      profileData?.name ||
-      profileData?.profile_url ||
-      profileData?.email ||
-      profileData?.phone ||
-      profileData?.address ||
-      profileData?.date_of_birth
-    ) {
-      // Update user profile
-      if (profileData.name) user.name = profileData.name;
-      if (profileData.email) {
-        // Check if email is already in use by another user
-        const existingUser = await User.findOne({ email: profileData.email });
-        if (existingUser && existingUser._id.toString() !== userId) {
-          throw new ApiError(400, "Email is already in use ");
-        }
-        user.email = profileData.email;
-        user.verifyEmail = false; // Reset email verification status
+
+    const p = profileData || {};
+    if (p.email && p.email.toLowerCase() !== user.email) {
+      const existingUser = await User.findOne({ email: p.email.toLowerCase() });
+      if (existingUser && existingUser._id.toString() !== userId) {
+        throw new ApiError(400, "Email is already in use");
       }
-      if (profileData.phone) user.phoneNumber = profileData.phone;
-      if (profileData.address) user.address = profileData.address;
-      if (profileData.date_of_birth)
-        user.dateOfBirth = profileData.date_of_birth;
-      if (profileData.gender) user.gender = profileData.gender;
-      if (profileData.age) user.age = profileData.age;
-      if (profileData.profile_url) user.profileUrl = profileData.profile_url;
-      await user.save();
-      return user;
+      user.email = p.email;
+      user.verifyEmail = false;
+    }
+    if (p.name) user.name = p.name;
+    if (p.phone) user.phoneNumber = p.phone;
+    if (p.address) user.address = p.address;
+    if (p.gender) user.gender = p.gender;
+    if (p.profile_url) user.profileUrl = p.profile_url;
+    if (p.date_of_birth) {
+      user.dateOfBirth = p.date_of_birth;
+      user.age = ageFrom(p.date_of_birth);
+    } else if (p.age) {
+      user.age = Number(p.age);
     }
 
-    if (
-      profileData.specialty ||
-      profileData.yearOfExperience ||
-      profileData.workPlace ||
-      profileData.graduateSchool
-    ) {
-      // Update doctor profile
-      if (profileData.specialty) doctor.specialty = profileData.specialty;
-      if (profileData.yearOfExperience)
-        doctor.yearsOfExperience = profileData.yearOfExperience;
-      if (profileData.workPlace) doctor.workPlace = profileData.workPlace;
-      if (profileData.graduateSchool)
-        doctor.graduateSchool = profileData.graduateSchool;
-      await doctor.save();
-      return doctor;
-    }
+    if (p.specialty) doctor.specialty = p.specialty;
+    if (p.yearOfExperience) doctor.yearsOfExperience = p.yearOfExperience;
+    if (p.workPlace) doctor.workPlace = p.workPlace;
+    if (p.graduateSchool) doctor.graduateSchool = p.graduateSchool;
+    if (p.aboutText !== undefined) doctor.aboutText = p.aboutText;
+
+    await Promise.all([user.save(), doctor.save()]);
+    return this.getProfileData(userId);
   }
 
   static async getPatientDetails(
-    userId: string,
+    doctorId: string,
     patientId: string
   ): Promise<any> {
     const [userDetails, patientDetails] = await Promise.all([
-      User.findById(userId).select("-password").lean(),
+      User.findById(patientId).select("-password").lean(),
       Patient.findOne({ userId: patientId }).lean(),
     ]);
 
@@ -160,8 +147,8 @@ export class DoctorService {
     if (!patientDetails) {
       throw new ApiError(404, "Patient details not found");
     }
-    // const consultationHistory = await Consultation.find({ patientId }).lean();
-    const patientData = {
+    return {
+      _id: userDetails._id,
       name: userDetails.name,
       email: userDetails.email,
       phoneNumber: userDetails.phoneNumber,
@@ -173,9 +160,7 @@ export class DoctorService {
       allergies: patientDetails.allergies,
       chronicConditions: patientDetails.chronicConditions,
       currentMedications: patientDetails.currentMedications,
-      // consulationHistory: consultationHistory || [],
     };
-    return patientData;
   }
 
   static async getProfileData(userId: string): Promise<any> {
@@ -191,19 +176,24 @@ export class DoctorService {
       throw new ApiError(404, "User details not found");
     }
 
-    const profileData ={
+    return {
+      _id: userDetail._id,
       name: userDetail.name,
       email: userDetail.email,
+      role: userDetail.role,
       profileUrl: userDetail.profileUrl,
       verifyEmail: userDetail.verifyEmail,
       address: userDetail.address,
       phoneNumber: userDetail.phoneNumber,
+      gender: userDetail.gender,
+      age: userDetail.age,
+      dateOfBirth: userDetail.dateOfBirth,
       specialty: doctorDetail.specialty,
       workPlace: doctorDetail.workPlace,
       graduateSchool: doctorDetail.graduateSchool,
       yearOfExp: doctorDetail.yearsOfExperience,
-        };
-
-    return profileData;
+      aboutText: doctorDetail.aboutText,
+      averageRating: doctorDetail.averageRating,
+    };
   }
 }
