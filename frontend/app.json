@@ -4,11 +4,11 @@
     "slug": "docora",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/logo/docora_hospital.png",
+    "icon": "./assets/logo/docora-icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/logo/docora_hospital.png",
+      "image": "./assets/logo/docora.png",
       "resizeMode": "contain",
       "backgroundColor": "#F3F4F0"
     },
@@ -17,7 +17,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon/app_icon/playstore.png",
+        "foregroundImage": "./assets/logo/docora-icon-foreground.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
@@ -27,7 +27,7 @@
       ]
     },
     "web": {
-      "favicon": "./assets/icon/app_icon/playstore.png"
+      "favicon": "./assets/logo/docora-icon.png"
     },
     "plugins": [
       "expo-document-picker",
@@ -35,9 +35,9 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#F3F4F0",
-          "image": "./assets/logo/docora_hospital.png",
+          "image": "./assets/logo/docora.png",
           "dark": {
-            "image": "./assets/logo/docora_hospital.png",
+            "image": "./assets/logo/docora-mark.png",
             "backgroundColor": "#000000"
           },
           "imageWidth": 200

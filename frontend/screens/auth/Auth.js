@@ -1,7 +1,6 @@
-import { Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import Logo from "../../assets/logo/docora_hospital.svg";
 import CustomButton from "../../components/Buttons/CustomButton";
 import { colors } from "../../constant/theme";
 import { useI18n } from "../../i18n";
@@ -26,7 +25,7 @@ export default function AuthScreen({ navigation }) {
 
   return (
     <View style={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 12 }} className="flex-1 bg-background px-6">
-      <Logo width={68} height={56} color={colors.primary} accessibilityLabel="Docora" />
+      <Image source={require("../../assets/logo/docora-mark.png")} style={{ width: 48, height: 56 }} accessibilityLabel="Docora" />
 
       <View className="flex-1 justify-center">
         <PulseLine />
