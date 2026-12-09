@@ -38,12 +38,11 @@ const IconButton = ({ name, label, onPress }) => {
 };
 
 // One-to-one conversation shared by PatientMessenger and DoctorMessenger.
-export default function ChatThread({ name, image, initialMessages, onBack, onOpenProfile }) {
+// onSend(text, { onError }) sends one message; onError gives the text back to the composer.
+export default function ChatThread({ name, image, messages = [], onSend, sending, onBack, onOpenProfile }) {
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
-  const [messages, setMessages] = useState(initialMessages);
   const [inputText, setInputText] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const listRef = useRef(null);
 
@@ -63,22 +62,12 @@ export default function ChatThread({ name, image, initialMessages, onBack, onOpe
 
   const sendMessage = () => {
     const text = inputText.trim();
-    if (!text) return;
-    setMessages((prev) => [...prev, { id: Date.now().toString(), text, sender: "me", timestamp: new Date() }]);
+    if (!text || sending) return;
     setInputText("");
-
-    // shortcut: simulated reply until chat is wired to a real backend.
-    setIsTyping(true);
-    setTimeout(() => {
-      setIsTyping(false);
-      setMessages((prev) => [
-        ...prev,
-        { id: (Date.now() + 1).toString(), text: "Thanks, I've read this. I'll reply properly shortly.", sender: "other", timestamp: new Date() },
-      ]);
-    }, 2000);
+    onSend(text, { onError: () => setInputText(text) });
   };
 
-  const canSend = inputText.trim().length > 0;
+  const canSend = inputText.trim().length > 0 && !sending;
   const bottomInset = keyboardHeight > 0 ? 8 : Math.max(insets.bottom, 12);
 
   return (
@@ -92,12 +81,9 @@ export default function ChatThread({ name, image, initialMessages, onBack, onOpe
           className="flex-1 flex-row items-center gap-3"
         >
           <Avatar source={image} size={40} radius={12} />
-          <View className="flex-1">
-            <Text numberOfLines={1} className="text-[17px] font-semibold text-ink">
-              {name}
-            </Text>
-            <Text className={`text-sm ${isTyping ? "text-primary" : "text-muted"}`}>{t(isTyping ? "Typing…" : "Online")}</Text>
-          </View>
+          <Text numberOfLines={1} className="flex-1 text-[17px] font-semibold text-ink">
+            {name}
+          </Text>
         </Pressable>
         <IconButton name="videocam-outline" label="Start video call" />
         <IconButton name="call-outline" label="Start voice call" />

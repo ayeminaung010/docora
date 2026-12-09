@@ -460,4 +460,10 @@ export default {
   "Thanks for rating": "အဆင့်သတ်မှတ်ပေးသည့်အတွက် ကျေးဇူးတင်ပါသည်",
   "Couldn't send your rating": "အဆင့်သတ်မှတ်ချက်ကို ပို့၍ မရပါ",
   "No reviews yet": "သုံးသပ်ချက် မရှိသေးပါ",
+  "Couldn't load this patient": "လူနာအချက်အလက်ကို ဖွင့်၍ မရပါ",
+  "No finished visits yet": "ပြီးဆုံးသွားသော ချိန်းဆိုမှု မရှိသေးပါ",
+  "Notes from completed visits will show up here.": "ပြီးဆုံးသွားသော ချိန်းဆိုမှုများမှ မှတ်စုများ ဤနေရာတွင် ပေါ်လာပါမည်",
+  "Couldn't load notifications": "အသိပေးချက်များကို ဖွင့်၍ မရပါ",
+  "Couldn't send the message": "စာကို ပို့၍ မရပါ",
+  "You: {text}": "သင်: {text}",
 };

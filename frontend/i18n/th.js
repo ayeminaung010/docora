@@ -460,4 +460,10 @@ export default {
   "Thanks for rating": "ขอบคุณสำหรับคะแนน",
   "Couldn't send your rating": "ส่งคะแนนไม่สำเร็จ",
   "No reviews yet": "ยังไม่มีรีวิว",
+  "Couldn't load this patient": "โหลดข้อมูลผู้ป่วยไม่สำเร็จ",
+  "No finished visits yet": "ยังไม่มีการนัดที่เสร็จสิ้น",
+  "Notes from completed visits will show up here.": "บันทึกจากการนัดที่เสร็จสิ้นจะแสดงที่นี่",
+  "Couldn't load notifications": "โหลดการแจ้งเตือนไม่สำเร็จ",
+  "Couldn't send the message": "ส่งข้อความไม่สำเร็จ",
+  "You: {text}": "คุณ: {text}",
 };

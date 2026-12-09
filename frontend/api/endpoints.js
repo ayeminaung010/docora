@@ -49,4 +49,12 @@ export const API_ENDPOINTS = {
     popularDoctors: "/doctors/popularDoctors",
     viewPatientDetails: (id) => `/doctors/user/details/${id}`,
   },
+  chats: {
+    list: "/chats",
+    thread: (userId) => `/chats/${userId}`,
+  },
+  notifications: {
+    list: "/notifications",
+    readAll: "/notifications/read",
+  },
 };

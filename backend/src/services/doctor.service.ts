@@ -1,3 +1,5 @@
+import { Types } from "mongoose";
+import { Consultation } from "../models/Consultation.model";
 import { Doctor } from "../models/Doctor.model";
 import { Patient } from "../models/Patient.model";
 import { User } from "../models/User.model";
@@ -136,10 +138,22 @@ export class DoctorService {
     doctorId: string,
     patientId: string
   ): Promise<any> {
-    const [userDetails, patientDetails] = await Promise.all([
+    if (!Types.ObjectId.isValid(patientId)) {
+      throw new ApiError(404, "Patient not found");
+    }
+    const [userDetails, patientDetails, consultations] = await Promise.all([
       User.findById(patientId).select("-password").lean(),
       Patient.findOne({ userId: patientId }).lean(),
+      Consultation.find({ doctorId, patientId })
+        .sort({ startTime: -1 })
+        .select("startTime status healthConcerns consultNotes")
+        .lean(),
     ]);
+
+    // Medical records are only for doctors this patient has booked with.
+    if (!consultations.length) {
+      throw new ApiError(403, "You can only view patients who booked with you");
+    }
 
     if (!userDetails) {
       throw new ApiError(404, "Patient not found");
@@ -160,6 +174,7 @@ export class DoctorService {
       allergies: patientDetails.allergies,
       chronicConditions: patientDetails.chronicConditions,
       currentMedications: patientDetails.currentMedications,
+      visits: consultations.filter((c) => c.status === "COMPLETED"),
     };
   }
 

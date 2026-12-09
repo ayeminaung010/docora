@@ -141,3 +141,10 @@ export const useSearchBySpecialtyAndName = () =>
     onSuccess: (data) => console.log("Doctors Specialty+Name fetched:", data.length),
     onError: (e) => console.log("Doctors Specialty+Name Fetched Failed", e),
   });
+// A patient's medical details and past visits, for a doctor they booked with.
+export const usePatientDetails = (patientId) =>
+  useQuery({
+    queryKey: ["patientDetails", patientId],
+    queryFn: async () => (await axiosInstance.get(API_ENDPOINTS.doctors.viewPatientDetails(patientId))).data?.data,
+    enabled: !!patientId,
+  });
