@@ -1,9 +1,8 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePopularDoctors , useFilterByName} from "../../api/hooks/useDoctorData";
-import Logo from "../../assets/logo/docora_hospital.svg";
 import PopularDoctorsCard, { DoctorListSkeleton } from "../../components/Card/PopularDoctorsCard";
 import SpecialitiesShowCard from "../../components/Card/SpecialitiesShowCard";
 import SearchField from "../../components/Form/SearchField";
@@ -108,7 +107,7 @@ export default function PatientHome({ navigation }) {
         showsVerticalScrollIndicator={false}
       >
         <View className="flex-row items-center justify-between pt-3 pb-5">
-          <Logo width={44} height={36} color={colors.primary} accessibilityLabel="Docora" />
+          <Image source={require("../../assets/logo/docora-mark.png")} style={{ width: 31, height: 36 }} accessibilityLabel="Docora" />
           <Pressable
             onPress={() => navigation.navigate("Notifications")}
             accessibilityRole="button"

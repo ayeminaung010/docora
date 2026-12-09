@@ -40,6 +40,12 @@ export class EmailService {
   }
 
   static async sendEmail(options: EmailOptions): Promise<void> {
+    // Local dev without a mail account: print the email (and its code) to the log instead of failing.
+    if (!process.env.EMAIL_USER && process.env.NODE_ENV !== "production") {
+      const body = (options.text || options.html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      console.log(`📧 [dev, not sent] to ${options.to}: ${options.subject}\n${body}`);
+      return;
+    }
     try {
       const transporter = this.initializeTransporter();
       

@@ -4,9 +4,9 @@ export default function SplashScreen() {
   return (
     <View className="flex-1 items-center justify-center bg-background">
       <Image
-        source={require("../../assets/logo/docora_hospital.png")}
+        source={require("../../assets/logo/docora.png")}
         accessibilityLabel="Docora"
-        style={{ width: 180, height: 180 }}
+        style={{ width: 200, height: 200 }}
       />
     </View>
   );
