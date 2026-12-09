@@ -13,7 +13,6 @@ export enum NotificationType {
 
 export interface INotification extends Document {
   _id: Types.ObjectId;
-  notificationId: Types.ObjectId;
   userId: Types.ObjectId;
   title: string;
   body: string;
@@ -25,11 +24,6 @@ export interface INotification extends Document {
 
 const notificationSchema = new Schema<INotification>(
   {
-    notificationId: {
-      type: Schema.Types.ObjectId,
-      required: true,
-      ref: "Notification",
-    },
     userId: {
       type: Schema.Types.ObjectId,
       required: true,

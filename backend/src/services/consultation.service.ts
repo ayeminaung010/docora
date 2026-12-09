@@ -2,8 +2,10 @@ import { PipelineStage, Types } from "mongoose";
 import { Consultation, Medication } from "../models/Consultation.model";
 import { Doctor } from "../models/Doctor.model";
 import { Schedule } from "../models/Schedule.model";
+import { NotificationType } from "../models/Notification.model";
 import { User } from "../models/User.model";
 import { ApiError } from "../utils/ApiError";
+import { NotificationService } from "./notification.service";
 
 export interface CreateConsultationRequest {
   startTime: Date;
@@ -35,6 +37,41 @@ const CANCEL_TYPES = [
   "SYSTEM_ERROR",
   "OTHER",
 ];
+
+// Times are stored as the wall-clock reading, so print the UTC fields as-is.
+const slotLabel = (d: Date) => `${d.toISOString().slice(0, 10)} ${d.toISOString().slice(11, 16)}`;
+
+// Tells both sides about a new booking, or the other side about a cancellation.
+const notifyBooking = async (
+  c: { _id: Types.ObjectId; patientId: Types.ObjectId; doctorId: Types.ObjectId; startTime: Date },
+  cancelledBy?: string
+) => {
+  const [patient, doctor] = await Promise.all([
+    User.findById(c.patientId).select("name").lean(),
+    User.findById(c.doctorId).select("name").lean(),
+  ]);
+  const when = slotLabel(c.startTime);
+  const meta = { consultationId: c._id };
+  if (!cancelledBy) {
+    await Promise.all([
+      NotificationService.notify(c.patientId, NotificationType.APPOINTMENT_CONFIRMED, "Appointment booked",
+        `Your visit with Dr. ${doctor?.name ?? ""} on ${when} is booked.`, meta),
+      NotificationService.notify(c.doctorId, NotificationType.APPOINTMENT_CONFIRMED, "New booking",
+        `${patient?.name ?? "A patient"} booked a visit on ${when}.`, meta),
+    ]);
+    return;
+  }
+  const byPatient = String(c.patientId) === cancelledBy;
+  await NotificationService.notify(
+    byPatient ? c.doctorId : c.patientId,
+    NotificationType.APPOINTMENT_CANCELED,
+    "Appointment canceled",
+    byPatient
+      ? `${patient?.name ?? "Your patient"} canceled the visit on ${when}.`
+      : `Dr. ${doctor?.name ?? ""} canceled your visit on ${when}. Please book another time.`,
+    meta
+  );
+};
 
 // A visit stays "upcoming" until its 15-minute slot is over.
 const upcomingCutoff = () => new Date(Date.now() - SLOT_MINUTES * 60 * 1000);
@@ -154,8 +191,9 @@ export class ConsultationService {
       throw new ApiError(409, "This time slot is not available or has already been booked.");
     }
 
+    let consultation;
     try {
-      return await Consultation.create({
+      consultation = await Consultation.create({
         patientId: userId,
         doctorId,
         scheduleId: schedule._id,
@@ -174,6 +212,8 @@ export class ConsultationService {
       await setSlot(schedule._id, startTime, false);
       throw new ApiError(400, "Failed to create consultation: " + (error?.message || "Unknown error"));
     }
+    await notifyBooking(consultation).catch((e) => console.log("Notification failed:", e?.message));
+    return consultation;
   }
 
   static async endConsultation(id: string, doctorId: string) {
@@ -219,6 +259,7 @@ export class ConsultationService {
     // validateBeforeSave off: the startTime-not-in-the-past rule is for booking only.
     await consultation.save({ validateBeforeSave: false });
     await setSlot(consultation.scheduleId, consultation.startTime, false);
+    await notifyBooking(consultation, userId).catch((e) => console.log("Notification failed:", e?.message));
 
     return consultation;
   }

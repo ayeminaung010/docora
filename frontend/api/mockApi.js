@@ -64,6 +64,24 @@ const withPeople = (c) => {
 };
 const isUpcoming = (c) => c.status === "PENDING" && new Date(c.startTime) > new Date(Date.now() - 15 * 60000);
 
+// Chat and notifications, kept per user id.
+const minsAgo = (m) => new Date(Date.now() - m * 60000).toISOString();
+let messages = [
+  { _id: "m1", from: "doc_2", to: "pat_1", text: "Hi Maya, how is the sore throat today?", createdAt: minsAgo(90), isRead: false },
+  { _id: "m2", from: "pat_1", to: "doc_1", text: "Thanks for the notes, I'll recheck my blood pressure.", createdAt: minsAgo(60 * 30), isRead: true },
+];
+let notifications = [
+  { _id: "n1", userId: "pat_1", notiType: "APPOINTMENT_CONFIRMED", title: "Appointment booked", body: "Your visit with Dr. Amara Okafor today is booked.", isRead: false, createdAt: minsAgo(120) },
+  { _id: "n2", userId: "doc_1", notiType: "APPOINTMENT_CONFIRMED", title: "New booking", body: "Maya Chen booked a visit.", isRead: false, createdAt: minsAgo(45) },
+];
+const notify = (userId, notiType, title, body) =>
+  notifications.unshift({ _id: `n${Date.now()}`, userId, notiType, title, body, isRead: false, createdAt: new Date().toISOString() });
+const partnersOf = (id) =>
+  id === "pat_1" ? [...new Set(consultations.map((c) => c.doctorId))] : consultations.some((c) => c.doctorId === id) ? ["pat_1"] : [];
+const personFor = (id) =>
+  id === "pat_1" ? { ...users.PATIENT, role: "PATIENT" } : { ...(doctors.find((d) => d._id === id) || {}), role: "DOCTOR" };
+const thread = (a, b) => messages.filter((m) => (m.from === a && m.to === b) || (m.from === b && m.to === a));
+
 const ok = (data) => ({ success: true, data });
 // Same renames the backend's profile update services do.
 const fromForm = ({ phone, profile_url, yearOfExperience, ...rest } = {}) => ({
@@ -114,6 +132,7 @@ const routes = [
   ["post", /^patients\/consultations\/booking\/([^/]+)$/, (m, body) => {
     const c = { _id: `c${Date.now()}`, doctorId: m[1], startTime: body?.startTime, consultationType: body?.consultationType, status: "PENDING" };
     consultations = [...consultations, c];
+    notify("pat_1", "APPOINTMENT_CONFIRMED", "Appointment booked", "Your visit is booked.");
     return ok(c);
   }],
   ["post", /^(patients|doctors)\/consultation\/cancel\/([^/]+)$/, (m) => {
@@ -137,6 +156,34 @@ const routes = [
     ],
   })],
   ["post", /^patients\/doctorReview$/, () => ok({})],
+
+  ["get", /^chats$/, () => ok(partnersOf(current._id).map((id) => {
+    const p = personFor(id);
+    const t = thread(current._id, id);
+    const last = t[t.length - 1];
+    return {
+      userId: id, name: p.name, role: p.role, gender: p.gender, lastMessage: last?.text ?? null, lastFromMe: last?.from === current._id,
+      lastAt: last?.createdAt ?? null, unread: t.filter((m) => m.to === current._id && !m.isRead).length,
+    };
+  }).sort((a, b) => new Date(b.lastAt || 0) - new Date(a.lastAt || 0)))],
+  ["get", /^chats\/([^/]+)$/, (m) => {
+    messages = messages.map((x) => (x.from === m[1] && x.to === current._id ? { ...x, isRead: true } : x));
+    return ok(thread(current._id, m[1]));
+  }],
+  ["post", /^chats\/([^/]+)$/, (m, body) => {
+    const msg = { _id: `m${Date.now()}`, from: current._id, to: m[1], text: String(body?.text || "").trim(), createdAt: new Date().toISOString(), isRead: false };
+    messages = [...messages, msg];
+    return ok(msg);
+  }],
+  ["get", /^notifications$/, () => ok(notifications.filter((n) => n.userId === current._id))],
+  ["patch", /^notifications\/read$/, () => {
+    notifications = notifications.map((n) => (n.userId === current._id ? { ...n, isRead: true } : n));
+    return ok({});
+  }],
+  ["get", /^doctors\/user\/details\/([^/]+)$/, () => ok({
+    ...users.PATIENT,
+    visits: consultations.filter((c) => c.status === "COMPLETED"),
+  })],
   ["patch", /^auth\/changePassword$/, () => ok({})],
 ];
 

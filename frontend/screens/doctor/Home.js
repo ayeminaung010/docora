@@ -3,14 +3,13 @@ import { format } from "date-fns";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import Avatar from "../../components/UI/Avatar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useConversations } from "../../api/hooks/useChat";
 import { useCancelConsultation, useConsultations } from "../../api/hooks/useConsultations";
 import AppointmentDCard from "../../components/Card/AppointmentDCard";
 import { useAuth } from "../../components/Providers/AuthProvider";
 import { colors } from "../../constant/theme";
 import { t, useI18n } from "../../i18n";
 
-// shortcut: chat has no backend yet, so this count is a sample until chat is built.
-const chatsWaiting = 3;
 const channelLabels = { Chat: "Chat consultation", Video: "Video consultation", Call: "Call consultation" };
 
 const greeting = () => {
@@ -57,6 +56,8 @@ export default function HomeScreen({ navigation }) {
   const { data: upcoming = [] } = useConsultations(user?.role, "upcoming");
   const { data: past = [] } = useConsultations(user?.role, "past");
   const askToCancel = useCancelConsultation(user?.role);
+  const { data: chats = [] } = useConversations();
+  const chatsWaiting = chats.filter((c) => c.unread).length;
 
   // Past comes newest first, so reverse it to keep the day in clock order.
   const next = upcoming.find((a) => a.date === todayKey);
@@ -71,6 +72,7 @@ export default function HomeScreen({ navigation }) {
     state: a.mode === "past" ? "done" : a === next ? "next" : "later",
   }));
   const left = today.filter((a) => a.state !== "done").length;
+  const recentPatientId = (next || upcoming[0] || past[0])?.patientId;
 
   return (
     <ScrollView
@@ -98,11 +100,13 @@ export default function HomeScreen({ navigation }) {
       <Text accessibilityRole="header" className="font-display text-[30px] leading-[38px] text-ink mt-1">
         {t("{n} visits today, {left} still to go.", { n: today.length, left })}
       </Text>
-      <Pressable onPress={() => navigation.navigate("Chat")} accessibilityRole="link" className="self-start mt-2">
-        <Text className="text-[15px] font-semibold text-primary">
-          {t(chatsWaiting === 1 ? "1 chat waiting for a reply" : "{n} chats waiting for a reply", { n: chatsWaiting })}
-        </Text>
-      </Pressable>
+      {chatsWaiting > 0 && (
+        <Pressable onPress={() => navigation.navigate("Chat")} accessibilityRole="link" className="self-start mt-2">
+          <Text className="text-[15px] font-semibold text-primary">
+            {t(chatsWaiting === 1 ? "1 chat waiting for a reply" : "{n} chats waiting for a reply", { n: chatsWaiting })}
+          </Text>
+        </Pressable>
+      )}
 
       {next && (
         <>
@@ -122,7 +126,13 @@ export default function HomeScreen({ navigation }) {
       ))}
 
       <View className="bg-card rounded-[20px] overflow-hidden mt-8">
-        <ActionRow icon="document-text-outline" label="Patient history" onPress={() => navigation.navigate("PatientProfile")} />
+        {recentPatientId && (
+          <ActionRow
+            icon="document-text-outline"
+            label="Patient history"
+            onPress={() => navigation.navigate("PatientProfile", { patientId: String(recentPatientId) })}
+          />
+        )}
         <ActionRow icon="star-outline" label="Reviews from patients" onPress={() => navigation.navigate("DoctorReview")} last />
       </View>
     </ScrollView>
